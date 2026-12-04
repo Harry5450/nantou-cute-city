@@ -4,9 +4,9 @@ hills and the Maoluo River valley keep their true relative shape."""
 import io, json, math, sys, urllib.request
 from PIL import Image
 
-S, W, N, E = 23.884, 120.624, 23.932, 120.712
+S, W, N, E = 23.884, 120.624, 23.966, 120.714
 Z = 14
-NX, NY = 178, 104  # ~50 m spacing
+NX, NY = 180, 160  # ~50 m spacing
 OUT = sys.argv[1] if len(sys.argv) > 1 else "src/data/elev.json"
 
 

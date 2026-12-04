@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { X0, X1, Z0, Z1, WIDTH, DEPTH, H, ll2xz } from './geo.js';
+import { X0, X1, Z0, Z1, H, ll2xz } from './geo.js';
 import {
-  uniforms, buildTerrain, buildGraph, buildRoads, prepareLandmarks,
-  buildBuildings, buildTrees, buildLandmarks, buildClouds, LANDMARKS,
+  uniforms, buildTerrain, buildGraph, buildRoads,
+  buildBuildings, buildTrees, buildClouds,
 } from './build.js';
+import { LANDMARKS, prepareLandmarks, buildLandmarks } from './landmarks.js';
 import { buildAgents } from './agents.js';
 
 // ---------------------------------------------------------------------------
@@ -24,40 +25,39 @@ app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#a7dcfa');
-scene.fog = new THREE.Fog('#c8ebff', 4200, 13000);
+scene.fog = new THREE.Fog('#c8ebff', 5000, 16000);
 
-const frustum = 2600;
+const frustum = 2800;
 function makeCamera() {
   const aspect = window.innerWidth / window.innerHeight;
-  const cam = new THREE.OrthographicCamera(
+  return new THREE.OrthographicCamera(
     (-frustum * aspect) / 2, (frustum * aspect) / 2,
     frustum / 2, -frustum / 2,
-    -6000, 20000
+    -6000, 22000
   );
-  return cam;
 }
 const camera = makeCamera();
 
-// Start centered on Nantou City core (near 配天宮 / 藍田書院 / 縣政府)
-const [cx0, cz0] = ll2xz(23.908, 120.686);
+// Start centered on Nantou City core (配天宮 / 藍田書院 / 南投市公所 / 縣政府)
+const [cx0, cz0] = ll2xz(23.908, 120.687);
 const startTarget = new THREE.Vector3(cx0, H(cx0, cz0), cz0);
 camera.position.set(cx0 + 1800, startTarget.y + 1850, cz0 + 1800);
-camera.zoom = 1.35;
+camera.zoom = 1.45;
 camera.updateProjectionMatrix();
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(startTarget);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.minZoom = 0.38;
-controls.maxZoom = 12;
+controls.minZoom = 0.3;
+controls.maxZoom = 14;
 controls.maxPolarAngle = Math.PI * 0.44;
 controls.minPolarAngle = Math.PI * 0.14;
 controls.screenSpacePanning = false;
 controls.update();
 
 // ---------------------------------------------------------------------------
-// Lighting (driven by time-of-day)
+// Lighting
 // ---------------------------------------------------------------------------
 const hemi = new THREE.HemisphereLight('#d6f2ff', '#9fc98b', 0.85);
 scene.add(hemi);
@@ -67,10 +67,10 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 2.0;
-const sd = 2400;
+const sd = 2600;
 sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
 sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
-sun.shadow.camera.near = 100; sun.shadow.camera.far = 9000;
+sun.shadow.camera.near = 100; sun.shadow.camera.far = 9500;
 scene.add(sun);
 scene.add(sun.target);
 
@@ -101,41 +101,76 @@ const agents = buildAgents(graph);
 scene.add(agents.group);
 
 // ---------------------------------------------------------------------------
-// Floating HTML Landmark Badges (projected from 3D world positions)
+// Landmark Badges, Category Filter Tabs & Story Card
 // ---------------------------------------------------------------------------
 const labelsEl = document.getElementById('labels');
 const chipsEl = document.getElementById('landmark-chips');
+const cardEl = document.getElementById('info-card');
+const cardTitle = document.getElementById('card-title');
+const cardDesc = document.getElementById('card-desc');
+document.getElementById('card-close').addEventListener('click', () => { cardEl.style.display = 'none'; });
+
 let showLabels = true;
+let activeCat = 'all';
+
+function selectLandmark(anchor) {
+  flyTo(anchor.pos, anchor.zoom || 5);
+  cardTitle.textContent = `${anchor.L.emoji} ${anchor.L.name}`;
+  cardDesc.textContent = anchor.L.desc || '';
+  cardEl.style.display = 'block';
+}
 
 const badgeMap = new Map();
+const chipItems = [];
+
 for (const a of landmarks.anchors) {
   const el = document.createElement('button');
-  el.className = 'pin';
-  el.innerHTML = `<span class="pin-ic">${a.L.emoji}</span><span class="pin-tx">${a.L.name}</span>`;
-  el.addEventListener('click', () => flyTo(a.pos, a.zoom));
+  el.className = `pin pin-${a.L.cat || 'city'}`;
+  el.innerHTML = `<span>${a.L.emoji}</span><span>${a.L.name}</span>`;
+  el.addEventListener('click', () => selectLandmark(a));
   labelsEl.appendChild(el);
   badgeMap.set(a.L.id, { el, anchor: a });
 
   const chip = document.createElement('button');
-  chip.className = 'chip';
+  chip.className = `chip chip-${a.L.cat || 'city'}`;
   chip.textContent = `${a.L.emoji} ${a.L.name}`;
-  chip.addEventListener('click', () => flyTo(a.pos, a.zoom));
+  chip.addEventListener('click', () => selectLandmark(a));
   chipsEl.appendChild(chip);
+  chipItems.push({ chip, cat: a.L.cat || 'city' });
 }
 
-// Overview button
+// Overview chip
 const overviewChip = document.createElement('button');
 overviewChip.className = 'chip chip-overview';
-overviewChip.textContent = '🗺️ 南投全景';
+overviewChip.textContent = '🗺️ 南投＋中興全景';
 overviewChip.addEventListener('click', () => {
+  cardEl.style.display = 'none';
   const center = new THREE.Vector3((X0 + X1) / 2, H((X0 + X1) / 2, (Z0 + Z1) / 2), (Z0 + Z1) / 2);
-  flyTo(center, 0.58);
+  flyTo(center, 0.44);
 });
 chipsEl.prepend(overviewChip);
 
+// Category tabs
+document.querySelectorAll('[data-cat]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activeCat = tab.dataset.cat;
+    document.querySelectorAll('[data-cat]').forEach((t) => t.classList.toggle('active', t === tab));
+    for (const item of chipItems) {
+      item.chip.style.display = (activeCat === 'all' || item.cat === activeCat) ? '' : 'none';
+    }
+    if (activeCat === 'zx') {
+      const [x, z] = ll2xz(23.952, 120.688);
+      flyTo(new THREE.Vector3(x, H(x, z), z), 1.6);
+    } else if (activeCat === 'city') {
+      const [x, z] = ll2xz(23.908, 120.686);
+      flyTo(new THREE.Vector3(x, H(x, z), z), 1.8);
+    }
+  });
+});
+
 // Smooth camera fly-to
 let fly = null;
-function flyTo(targetPos, zoom = 3.5) {
+function flyTo(targetPos, zoom = 4) {
   const offset = camera.position.clone().sub(controls.target);
   fly = {
     t: 0,
@@ -190,10 +225,9 @@ function applyTime(h) {
   for (const m of landmarks.night) m.emissiveIntensity = 0.15 + night * 1.3;
   clouds.userData.mat.color.copy(cA.set('#ffffff')).lerp(cB.set('#6b7ca8'), night * 0.7);
 
-  // Sun arc across the sky
   const az = ((hour - 6) / 12) * Math.PI;
   const elevAng = Math.max(0.28, Math.sin(Math.max(0.15, Math.min(Math.PI - 0.15, az))) * 1.1);
-  const R = 3600;
+  const R = 3800;
   sun.position.set(
     controls.target.x + Math.cos(az) * Math.cos(elevAng) * R,
     Math.sin(elevAng) * R,
@@ -229,7 +263,6 @@ labelBtn.addEventListener('click', () => {
   labelBtn.textContent = showLabels ? '🏷️ 地標：開' : '🏷️ 地標：關';
 });
 
-// Live weather for Nantou City from Open-Meteo (optional, fails silently offline)
 const weatherEl = document.getElementById('weather-badge');
 fetch('https://api.open-meteo.com/v1/forecast?latitude=23.907&longitude=120.685&current=temperature_2m,wind_speed_10m,weather_code&timezone=Asia%2FTaipei')
   .then((r) => r.json())
@@ -260,7 +293,6 @@ function animate() {
   const dt = rawDt * simSpeed;
   uniforms.uTime.value += dt;
 
-  // Camera fly-to interpolation
   if (fly) {
     fly.t += rawDt / fly.dur;
     const k = Math.min(1, fly.t);
@@ -274,35 +306,33 @@ function animate() {
 
   controls.update();
 
-  // Keep shadow frustum centered near target (re-render shadows only when moved >250m)
   if (controls.target.distanceToSquared(lastShadowTarget) > 250 * 250) {
     lastShadowTarget.copy(controls.target);
     sun.target.position.copy(controls.target);
     renderer.shadowMap.needsUpdate = true;
   }
 
-  // Move clouds gently across the sky
   const windSpeed = uniforms.uWind.value * 14;
   for (const c of clouds.children) {
     c.position.x += dt * windSpeed * c.userData.speed;
     if (c.position.x > X1 + 600) c.position.x = X0 - 600;
   }
 
-  // Flag flutter at Nantou County Gov
-  const gov = LANDMARKS.find((l) => l.id === 'gov');
-  if (gov?._flag) gov._flag.rotation.y = Math.sin(uniforms.uTime.value * 4) * 0.25;
-
-  // Update vehicles & pedestrians
-  if (simSpeed > 0) agents.update(dt, uniforms.uTime.value);
+  // Animated landmark details (fountains, flags, steam, chimney smoke, mochi)
+  if (simSpeed > 0) {
+    for (const fn of landmarks.animated) fn(uniforms.uTime.value);
+    agents.update(dt, uniforms.uTime.value);
+  }
 
   renderer.render(scene, camera);
 
-  // Project 3D landmark badges to screen
   if (showLabels) {
     const w = window.innerWidth, h = window.innerHeight;
     for (const { el, anchor } of badgeMap.values()) {
+      const catOk = activeCat === 'all' || (anchor.L.cat || 'city') === activeCat;
+      if (!catOk) { el.style.display = 'none'; continue; }
       projV.copy(anchor.pos).project(camera);
-      const vis = projV.z < 1 && projV.x >= -1.1 && projV.x <= 1.1 && projV.y >= -1.1 && projV.y <= 1.1;
+      const vis = projV.z < 1 && projV.x >= -1.08 && projV.x <= 1.08 && projV.y >= -1.08 && projV.y <= 1.08;
       el.style.display = vis ? 'flex' : 'none';
       if (vis) {
         const sx = (projV.x * 0.5 + 0.5) * w;
@@ -323,7 +353,6 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Hide loading screen
 const loader = document.getElementById('loading');
 if (loader) loader.remove();
 

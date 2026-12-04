@@ -13,7 +13,7 @@ PBF = sys.argv[1] if len(sys.argv) > 1 else "data/taiwan.pbf"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "src/data/osm.json"
 
 # Bounding box: Nantou City core + Maoluo River + Bagua foothills (猴探井)
-S, W, N, E = 23.884, 120.624, 23.932, 120.712
+S, W, N, E = 23.884, 120.624, 23.966, 120.714
 LAT0, LON0 = (S + N) / 2, (W + E) / 2
 KX = 111320.0 * math.cos(math.radians(LAT0))
 KY = 110540.0

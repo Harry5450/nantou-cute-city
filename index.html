@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>南投市區 3D 可愛等角視地圖</title>
+  <title>南投市區＆中興新村 3D 可愛等角視地圖</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #app { width: 100%; height: 100%; overflow: hidden; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
@@ -17,16 +17,15 @@
       color: #4b3d35; font-weight: 700; font-size: 16px;
     }
 
-    /* Top header card */
     .hud-top {
       position: fixed; top: 14px; left: 14px; z-index: 20;
-      background: rgba(255, 250, 240, 0.92);
+      background: rgba(255, 250, 240, 0.93);
       border: 2.5px solid #6b5548;
       border-radius: 18px;
       padding: 10px 14px;
       box-shadow: 0 4px 0 rgba(107, 85, 72, 0.25);
       backdrop-filter: blur(6px);
-      max-width: min(360px, calc(100vw - 28px));
+      max-width: min(370px, calc(100vw - 28px));
     }
     .hud-title { font-size: 16px; font-weight: 800; color: #4b382d; display: flex; align-items: center; gap: 6px; }
     .hud-sub { font-size: 12px; color: #7a6456; margin-top: 3px; line-height: 1.4; }
@@ -36,30 +35,69 @@
       font-size: 12px; font-weight: 600; color: #34607d;
     }
 
-    /* Landmark quick jump bar */
-    #landmark-chips {
-      position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    /* Landmark story popup card */
+    #info-card {
+      display: none;
+      position: fixed; left: 14px; bottom: 106px; z-index: 25;
+      background: rgba(255, 252, 244, 0.96);
+      border: 2.5px solid #6b5548;
+      border-radius: 18px;
+      padding: 12px 14px;
+      width: min(340px, calc(100vw - 28px));
+      box-shadow: 0 5px 0 rgba(107, 85, 72, 0.28);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #card-title { font-size: 15px; font-weight: 800; color: #4b382d; }
+    #card-close {
+      background: #f5e6d3; border: 1.5px solid #6b5548; border-radius: 99px;
+      width: 24px; height: 24px; font-weight: 800; color: #4b382d; cursor: pointer;
+    }
+    #card-desc { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #5f4b3e; }
+
+    /* Bottom bar: category tabs + landmark chips */
+    .bottom-dock {
+      position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
       pointer-events: none;
     }
-    .chip {
+    .cat-tabs {
+      display: flex; gap: 5px; pointer-events: auto;
+      background: rgba(255, 250, 240, 0.92);
+      border: 2px solid #6b5548; border-radius: 99px; padding: 3px;
+      box-shadow: 0 3px 0 rgba(107, 85, 72, 0.2);
+    }
+    .cat-tab {
+      background: transparent; border: none; border-radius: 99px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700; color: #6b5548; cursor: pointer;
+    }
+    .cat-tab.active { background: #ffcf70; color: #4b3222; }
+
+    #landmark-chips {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
+      gap: 6px; padding: 2px 4px 4px;
       pointer-events: auto;
-      background: rgba(255, 251, 242, 0.94);
+      scrollbar-width: thin;
+    }
+    .chip {
+      flex: 0 0 auto;
+      background: rgba(255, 251, 242, 0.95);
       border: 2px solid #6b5548;
       border-radius: 99px;
-      padding: 6px 12px;
-      font-size: 13px; font-weight: 700; color: #4b382d;
+      padding: 5px 11px;
+      font-size: 12.5px; font-weight: 700; color: #4b382d;
       cursor: pointer;
       box-shadow: 0 3px 0 rgba(107, 85, 72, 0.22);
       transition: transform 0.12s, background 0.12s;
+      white-space: nowrap;
     }
     .chip:hover { background: #fff0c8; transform: translateY(-2px); }
     .chip-overview { background: #dff4d8; border-color: #4f7d47; color: #2f5529; }
+    .chip-zx { background: #e6f4ff; border-color: #4a7da3; color: #264d6b; }
+    .chip-food { background: #ffe9e0; border-color: #b85c42; color: #7a2e1a; }
 
-    /* Right control panel */
     .hud-controls {
       position: fixed; top: 14px; right: 14px; z-index: 20;
-      background: rgba(255, 250, 240, 0.92);
+      background: rgba(255, 250, 240, 0.93);
       border: 2.5px solid #6b5548;
       border-radius: 18px;
       padding: 10px 12px;
@@ -81,7 +119,6 @@
     #time-slider { width: 100%; accent-color: #f08a3c; cursor: pointer; }
     .hint { font-size: 11px; color: #8c7668; text-align: center; }
 
-    /* Floating 3D landmark pins */
     #labels { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     .pin {
       position: absolute; top: 0; left: 0;
@@ -95,8 +132,9 @@
       box-shadow: 0 3px 0 rgba(107, 85, 72, 0.28);
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.12s;
     }
+    .pin-zx { background: rgba(235, 247, 255, 0.96); border-color: #4a7da3; }
+    .pin-food { background: rgba(255, 238, 228, 0.96); border-color: #b85c42; }
     .pin:hover { background: #ffe8a3; z-index: 5; }
     .pin::after {
       content: ''; position: absolute; left: 50%; bottom: -6px;
@@ -112,13 +150,13 @@
   </style>
 </head>
 <body>
-  <div id="loading">🌳 正在載入南投市區真實地形與建築...</div>
+  <div id="loading">🌳 正在載入南投市區＆中興新村真實地形與 19 座地標...</div>
   <div id="app"></div>
   <div id="labels"></div>
 
   <div class="hud-top">
-    <div class="hud-title">🏡 南投市區 3D 可愛地圖</div>
-    <div class="hud-sub">依 OpenStreetMap、Overture 建築與真實地形高程等比例製作</div>
+    <div class="hud-title">🏡 南投市區＆中興新村 3D 可愛地圖</div>
+    <div class="hud-sub">依 OpenStreetMap、Overture 建築與真實地形建置｜含中興新村、市區地景與必吃小吃</div>
     <div id="weather-badge">☀️ 載入即時天氣中...</div>
   </div>
 
@@ -141,7 +179,24 @@
     <div class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放</div>
   </div>
 
-  <div id="landmark-chips"></div>
+  <div id="info-card">
+    <div class="card-head">
+      <span id="card-title"></span>
+      <button id="card-close" title="關閉">×</button>
+    </div>
+    <div id="card-desc"></div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="cat-tabs">
+      <button class="cat-tab active" data-cat="all">全部 (19)</button>
+      <button class="cat-tab" data-cat="city">🏛️ 南投市區</button>
+      <button class="cat-tab" data-cat="zx">⛩️ 中興新村</button>
+      <button class="cat-tab" data-cat="scenic">🌳 景觀工廠</button>
+      <button class="cat-tab" data-cat="food">🍜 美食特產</button>
+    </div>
+    <div id="landmark-chips"></div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
