@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { X0, X1, Z0, Z1, H, ll2xz } from './geo.js';
+import { X0, X1, Z0, Z1, H, ll2xz, xz2ll } from './geo.js';
 import {
   uniforms, buildTerrain, buildGraph, buildRoads,
   buildBuildings, buildTrees, buildClouds,
@@ -8,6 +8,7 @@ import {
 import { LANDMARKS, prepareLandmarks, buildLandmarks } from './landmarks.js';
 import { buildAgents } from './agents.js';
 import { buildFestivalEffects } from './effects.js';
+import { TOURS, buildTourVisuals } from './tour.js';
 
 // ---------------------------------------------------------------------------
 // Renderer, Scene, Orthographic Isometric Camera
@@ -103,6 +104,9 @@ scene.add(agents.group);
 const festival = buildFestivalEffects();
 scene.add(festival.group);
 
+const tourVisuals = buildTourVisuals(landmarks.anchors);
+scene.add(tourVisuals.group);
+
 // ---------------------------------------------------------------------------
 // Bilingual (ZH / EN) State & Stamp Collection (localStorage)
 // ---------------------------------------------------------------------------
@@ -115,7 +119,7 @@ const foundEggs = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]'));
 const I18N = {
   zh: {
     title: '🏡 南投市區＆中興新村 3D 可愛地圖',
-    sub: '25 座真實地標｜139單車・體育場慢跑・燈會煙火・自由散步・找彩蛋',
+    sub: '25 座真實地標｜139單車・體育場慢跑・燈會煙火・自動導覽・自由散步',
     time: '🕒 時間',
     hint: '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物',
     overview: '🗺️ 南投＋中興全景',
@@ -123,6 +127,10 @@ const I18N = {
     labelsOn: '🏷️ 地標：開', labelsOff: '🏷️ 地標：關',
     festivalOn: '🎆 燈會：開', festivalOff: '🎆 南投燈會',
     ride: '🚌 搭車逛南投', walkOn: '🚶 散步中', walkOff: '🚶 自由散步',
+    tourOn: '🎬 導覽中', tourOff: '🎬 自動導覽',
+    shareBtn: '🔗 分享視角',
+    shareCopied: '🔗 已複製目前視角網址！貼給朋友就會直接飛到這裡',
+    tourSwitch: '切換路線', tourNext: '下一站', tourStop: '停止導覽',
     seasons: ['☀️ 晴朗', '🌸 飄花', '🌧️ 陣雨'],
     postcard: '📸 明信片',
     gmaps: '📍 Google 地圖導航',
@@ -137,7 +145,7 @@ const I18N = {
   },
   en: {
     title: '🏡 Nantou & Zhongxing 3D Cute Map',
-    sub: '25 Landmarks · Cyclists · Runners · Lantern Fest · Free Walk · Easter Eggs',
+    sub: '25 Landmarks · Cyclists · Runners · Guided Tours · Free Walk · Easter Eggs',
     time: '🕒 Time',
     hint: 'Drag rotate · Right-drag pan · Scroll zoom · Click vehicles or hidden animals',
     overview: '🗺️ Full Overview',
@@ -145,6 +153,10 @@ const I18N = {
     labelsOn: '🏷️ Pins: ON', labelsOff: '🏷️ Pins: OFF',
     festivalOn: '🎆 Festival: ON', festivalOff: '🎆 Lantern Fest',
     ride: '🚌 Ride & Follow', walkOn: '🚶 Walking', walkOff: '🚶 Free Walk',
+    tourOn: '🎬 Touring', tourOff: '🎬 Guided Tour',
+    shareBtn: '🔗 Share View',
+    shareCopied: '🔗 View link copied! Send it to jump straight here',
+    tourSwitch: 'Switch Route', tourNext: 'Next Stop', tourStop: 'Stop Tour',
     seasons: ['☀️ Clear', '🌸 Petals', '🌧️ Rain'],
     postcard: '📸 Postcard',
     gmaps: '📍 Open in Google Maps',
@@ -522,6 +534,115 @@ festBtn.addEventListener('click', () => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Guided Tour (一鍵自動導覽巡禮 + 發光 3D 散步路線)
+// ---------------------------------------------------------------------------
+const tourBtn = document.getElementById('btn-tour');
+const tourBar = document.getElementById('tour-bar');
+const tourText = document.getElementById('tour-text');
+let tourIdx = 0;
+let tourActive = false;
+let tourStopIdx = 0;
+let tourTimer = null;
+
+function goTourStop(idx) {
+  const tr = tourVisuals.getTrail(TOURS[tourIdx].id);
+  if (!tr || !tr.stopAnchors.length) return;
+  tourStopIdx = idx % tr.stopAnchors.length;
+  const anchor = tr.stopAnchors[tourStopIdx];
+  collectStamp(anchor.L.id);
+  const item = chipItems.find((c) => c.id === anchor.L.id);
+  if (item) item.chip.classList.add('stamped');
+  flyTo(anchor.pos, Math.min(anchor.zoom || 4.8, 5.2));
+  renderCard(anchor);
+  const routeName = lang === 'zh' ? tr.tour.nameZh : tr.tour.nameEn;
+  const stopName = lang === 'zh' ? anchor.L.name : anchor.L.en;
+  tourText.textContent = `${routeName} (${tourStopIdx + 1}/${tr.stopAnchors.length}) · ${stopName}`;
+}
+
+function startTour(routeIndex = tourIdx) {
+  stopFollow();
+  setWalkMode(false);
+  tourIdx = routeIndex % TOURS.length;
+  tourActive = true;
+  tourVisuals.setActive(TOURS[tourIdx].id);
+  tourBtn.classList.add('btn-active');
+  tourBtn.textContent = I18N[lang].tourOn;
+  tourBar.style.display = 'flex';
+  goTourStop(0);
+  clearInterval(tourTimer);
+  tourTimer = setInterval(() => { if (tourActive) goTourStop(tourStopIdx + 1); }, 4500);
+}
+
+function stopTour() {
+  tourActive = false;
+  clearInterval(tourTimer);
+  tourVisuals.setActive(null);
+  tourBtn.classList.remove('btn-active');
+  tourBtn.textContent = I18N[lang].tourOff;
+  tourBar.style.display = 'none';
+}
+
+tourBtn.addEventListener('click', () => (tourActive ? stopTour() : startTour(tourIdx)));
+document.getElementById('btn-tour-switch').addEventListener('click', () => startTour((tourIdx + 1) % TOURS.length));
+document.getElementById('btn-tour-next').addEventListener('click', () => {
+  if (!tourActive) return;
+  goTourStop(tourStopIdx + 1);
+  clearInterval(tourTimer);
+  tourTimer = setInterval(() => { if (tourActive) goTourStop(tourStopIdx + 1); }, 4500);
+});
+document.getElementById('btn-tour-stop').addEventListener('click', stopTour);
+
+// ---------------------------------------------------------------------------
+// Share Current View URL (#lat=...&lon=...&z=...&t=...&id=...)
+// ---------------------------------------------------------------------------
+function buildShareHash() {
+  const [lat, lon] = xz2ll(controls.target.x, controls.target.z);
+  const params = new URLSearchParams();
+  params.set('lat', lat.toFixed(5));
+  params.set('lon', lon.toFixed(5));
+  params.set('z', camera.zoom.toFixed(2));
+  params.set('t', hour.toFixed(1));
+  if (selectedAnchor && cardEl.style.display === 'block') params.set('id', selectedAnchor.L.id);
+  return '#' + params.toString();
+}
+
+document.getElementById('btn-share').addEventListener('click', () => {
+  const h = buildShareHash();
+  history.replaceState(null, '', h);
+  const url = window.location.href;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(url).catch(() => {});
+  }
+  showToast(I18N[lang].shareCopied);
+});
+
+function restoreFromHash() {
+  if (!window.location.hash || window.location.hash.length < 2) return;
+  const p = new URLSearchParams(window.location.hash.slice(1));
+  const t = parseFloat(p.get('t'));
+  if (!Number.isNaN(t)) applyTime(t);
+  const id = p.get('id');
+  if (id && badgeMap.has(id)) {
+    const a = badgeMap.get(id).anchor;
+    selectLandmark(a);
+    return;
+  }
+  const lat = parseFloat(p.get('lat')), lon = parseFloat(p.get('lon')), z = parseFloat(p.get('z'));
+  if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+    const [x, zpos] = ll2xz(lat, lon);
+    const tgt = new THREE.Vector3(x, H(x, zpos), zpos);
+    const offset = camera.position.clone().sub(controls.target);
+    controls.target.copy(tgt);
+    camera.position.copy(tgt).add(offset);
+    if (!Number.isNaN(z)) {
+      camera.zoom = Math.min(14, Math.max(0.3, z));
+      camera.updateProjectionMatrix();
+    }
+    controls.update();
+  }
+}
+
 // Postcard snapshot export
 document.getElementById('btn-postcard').addEventListener('click', () => {
   renderer.render(scene, camera);
@@ -567,6 +688,11 @@ function applyLang() {
   festBtn.textContent = festival.active ? t.festivalOn : t.festivalOff;
   seasonBtn.textContent = t.seasons[festival.season];
   walkBtn.textContent = walkMode ? t.walkOn : t.walkOff;
+  tourBtn.textContent = tourActive ? t.tourOn : t.tourOff;
+  document.getElementById('btn-share').textContent = t.shareBtn;
+  document.getElementById('btn-tour-switch').textContent = t.tourSwitch;
+  document.getElementById('btn-tour-next').textContent = t.tourNext;
+  document.getElementById('btn-tour-stop').textContent = t.tourStop;
   document.getElementById('btn-ride').textContent = t.ride;
   document.getElementById('btn-postcard').textContent = t.postcard;
   document.getElementById('btn-follow-next').textContent = t.nextVeh;
@@ -604,6 +730,7 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=23.907&longitude=120.685&
   .catch(() => { weatherEl.textContent = '☀️ 22°C · 微風'; });
 
 applyTime(10.5);
+restoreFromHash();
 
 // ---------------------------------------------------------------------------
 // Animation Loop
@@ -635,6 +762,7 @@ function animate() {
     for (const fn of landmarks.animated) fn(uniforms.uTime.value);
     agents.update(dt, uniforms.uTime.value);
     festival.update(rawDt, uniforms.uTime.value, controls.target);
+    tourVisuals.update(uniforms.uTime.value);
   }
 
   // Walkable chibi avatar movement (relative to current camera orientation)

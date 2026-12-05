@@ -61,17 +61,18 @@
     }
     .dp-btn:active { background: #ffcf70; transform: translateY(2px); }
 
-    /* Follow-cam floating bar */
-    #follow-bar {
+    /* Follow-cam & Guided Tour floating bars */
+    #follow-bar, #tour-bar {
       display: none;
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
-      align-items: center; gap: 8px;
+      align-items: center; gap: 7px;
       background: rgba(255, 248, 224, 0.96);
       border: 2.5px solid #6b5548; border-radius: 99px;
       padding: 6px 12px;
       box-shadow: 0 4px 0 rgba(107, 85, 72, 0.28);
-      font-size: 13px; font-weight: 800; color: #4b382d;
+      font-size: 12.5px; font-weight: 800; color: #4b382d;
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
     }
 
     /* Landmark story popup card */
@@ -227,6 +228,13 @@
     <button id="btn-follow-exit" class="btn">結束跟隨</button>
   </div>
 
+  <div id="tour-bar">
+    <span id="tour-text"></span>
+    <button id="btn-tour-switch" class="btn">切換路線</button>
+    <button id="btn-tour-next" class="btn">下一站</button>
+    <button id="btn-tour-stop" class="btn">停止導覽</button>
+  </div>
+
   <div class="hud-controls">
     <div class="row">
       <span id="time-label" class="time-label">🕒 時間</span>
@@ -239,6 +247,10 @@
       <button class="btn" data-preset="11">☀️ 晝</button>
       <button class="btn" data-preset="17.8">🌇 夕</button>
       <button class="btn" data-preset="21">🌙 夜</button>
+    </div>
+    <div class="row">
+      <button id="btn-tour" class="btn" style="flex:1">🎬 自動導覽</button>
+      <button id="btn-share" class="btn" style="flex:1">🔗 分享視角</button>
     </div>
     <div class="row">
       <button id="btn-festival" class="btn" style="flex:1">🎆 南投燈會</button>

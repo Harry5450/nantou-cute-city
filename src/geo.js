@@ -16,6 +16,10 @@ export function ll2xz(lat, lon) {
   return [(lon - LON0) * KX, -(lat - LAT0) * KY];
 }
 
+export function xz2ll(x, z) {
+  return [LAT0 - z / KY, LON0 + x / KX];
+}
+
 const HMIN = Math.min(...elev.h);
 export const VEX = 1.15; // gentle vertical exaggeration so the Bagua hills read well
 export function H(x, z) {
