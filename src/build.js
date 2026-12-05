@@ -10,7 +10,7 @@ export const uniforms = { uTime: { value: 0 }, uWind: { value: 0.35 }, uNight: {
 let _grad;
 export function toonGradient() {
   if (_grad) return _grad;
-  const d = new Uint8Array([110, 185, 255]);
+  const d = new Uint8Array([152, 206, 255]);
   _grad = new THREE.DataTexture(d, 3, 1, THREE.RedFormat);
   _grad.minFilter = _grad.magFilter = THREE.NearestFilter;
   _grad.needsUpdate = true;

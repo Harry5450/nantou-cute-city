@@ -36,6 +36,30 @@
       font-size: 11.5px; font-weight: 700; color: #34607d;
     }
     #stamp-badge { background: #fff3d6; border-color: #e2b15c; color: #7d4f16; }
+    #egg-badge { background: #ffe8f2; border-color: #e08ab0; color: #8c2d56; }
+
+    #toast {
+      display: none;
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 40;
+      background: rgba(255, 245, 210, 0.98);
+      border: 2.5px solid #d97a38; border-radius: 99px;
+      padding: 8px 16px; font-size: 13.5px; font-weight: 800; color: #7a3110;
+      box-shadow: 0 5px 0 rgba(138, 61, 21, 0.25);
+      white-space: nowrap;
+    }
+
+    #dpad {
+      display: none;
+      position: fixed; right: 16px; bottom: 112px; z-index: 28;
+      grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 4px;
+    }
+    .dp-btn {
+      background: rgba(255, 250, 240, 0.94); border: 2px solid #6b5548; border-radius: 12px;
+      font-size: 16px; font-weight: 800; color: #4b382d; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(107, 85, 72, 0.25);
+      user-select: none; touch-action: none;
+    }
+    .dp-btn:active { background: #ffcf70; transform: translateY(2px); }
 
     /* Follow-cam floating bar */
     #follow-bar {
@@ -187,12 +211,15 @@
 
   <div class="hud-top">
     <div id="hud-title" class="hud-title">🏡 南投市區＆中興新村 3D 可愛地圖</div>
-    <div id="hud-sub" class="hud-sub">真實地形建築｜139單車隊・體育場慢跑・燈會煙火・點車跟隨</div>
+    <div id="hud-sub" class="hud-sub">25 座真實地標｜139單車・體育場慢跑・燈會煙火・自由散步・找彩蛋</div>
     <div class="badges-row">
       <span id="weather-badge" class="pill-badge">☀️ 載入天氣...</span>
-      <span id="stamp-badge" class="pill-badge">🎴 探索集章：0 / 19</span>
+      <span id="stamp-badge" class="pill-badge">🎴 集章：0/25</span>
+      <span id="egg-badge" class="pill-badge">🥚 隱藏動物：0/3</span>
     </div>
   </div>
+
+  <div id="toast"></div>
 
   <div id="follow-bar">
     <span id="follow-text"></span>
@@ -215,14 +242,24 @@
     </div>
     <div class="row">
       <button id="btn-festival" class="btn" style="flex:1">🎆 南投燈會</button>
-      <button id="btn-ride" class="btn" style="flex:1">🚌 搭車逛南投</button>
+      <button id="btn-season" class="btn" style="flex:1">☀️ 晴朗</button>
     </div>
     <div class="row">
-      <button id="btn-speed" class="btn" style="flex:0.8">⏩ 1x</button>
-      <button id="btn-labels" class="btn" style="flex:1.2">🏷️ 地標：開</button>
-      <button id="btn-postcard" class="btn" style="flex:1">📸 拍明信片</button>
+      <button id="btn-ride" class="btn" style="flex:1">🚌 搭車逛南投</button>
+      <button id="btn-walk" class="btn" style="flex:1">🚶 自由散步</button>
     </div>
-    <div id="hud-hint" class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨</div>
+    <div class="row">
+      <button id="btn-speed" class="btn" style="flex:0.7">⏩ 1x</button>
+      <button id="btn-labels" class="btn" style="flex:1.2">🏷️ 地標：開</button>
+      <button id="btn-postcard" class="btn" style="flex:1">📸 明信片</button>
+    </div>
+    <div id="hud-hint" class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物</div>
+  </div>
+
+  <div id="dpad">
+    <div></div><button class="dp-btn" data-dir="up">▲</button><div></div>
+    <button class="dp-btn" data-dir="left">◀</button><div style="display:flex;align-items:center;justify-content:center;font-size:18px">🚶</div><button class="dp-btn" data-dir="right">▶</button>
+    <div></div><button class="dp-btn" data-dir="down">▼</button><div></div>
   </div>
 
   <div id="info-card">
@@ -237,7 +274,7 @@
 
   <div class="bottom-dock">
     <div class="cat-tabs">
-      <button class="cat-tab active" data-cat="all">全部 (19)</button>
+      <button class="cat-tab active" data-cat="all">全部 (25)</button>
       <button class="cat-tab" data-cat="city">🏛️ 南投市區</button>
       <button class="cat-tab" data-cat="zx">⛩️ 中興新村</button>
       <button class="cat-tab" data-cat="scenic">🌳 景觀工廠</button>

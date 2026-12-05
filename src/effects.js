@@ -1,4 +1,5 @@
-// Nantou Lantern Festival (南投燈會) 3D Fireworks & Floating Sky Lanterns over Maoluo River.
+// Nantou Lantern Festival (南投燈會) 3D Fireworks, Sky Lanterns,
+// Seasonal Weather Particles (Blossom Petals / Rain), and Walkable Chibi Avatar.
 import * as THREE from 'three';
 import { ll2xz, H } from './geo.js';
 import { toon } from './build.js';
@@ -48,22 +49,71 @@ export function buildFestivalEffects() {
     bursts.push({ mesh, mat, origin: new THREE.Vector3(cx, cy, cz), dirs, age: 0, life: 1.6 });
   }
 
+  // Seasonal Atmosphere Particles: 0 = clear, 1 = 🌸 petals, 2 = 🌧️ rain
+  const PCOUNT = 220;
+  const petalGeo = new THREE.PlaneGeometry(2.2, 1.4);
+  const petalMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide });
+  const petalMesh = new THREE.InstancedMesh(petalGeo, petalMat, PCOUNT);
+  const petalCols = ['#ffb7d5', '#ffd166', '#ffe3ec', '#ff9ec4'].map((c) => new THREE.Color(c));
+  for (let i = 0; i < PCOUNT; i++) petalMesh.setColorAt(i, petalCols[i % petalCols.length]);
+  petalMesh.visible = false;
+  group.add(petalMesh);
+
+  const rainGeo = new THREE.CylinderGeometry(0.18, 0.18, 12, 4);
+  const rainMat = new THREE.MeshBasicMaterial({ color: '#b8e3ff', transparent: true, opacity: 0.72 });
+  const rainMesh = new THREE.InstancedMesh(rainGeo, rainMat, PCOUNT);
+  rainMesh.visible = false;
+  group.add(rainMesh);
+
+  const pSeeds = Array.from({ length: PCOUNT }, () => ({
+    ox: (Math.random() - 0.5) * 900,
+    oz: (Math.random() - 0.5) * 900,
+    y: Math.random() * 260,
+    spd: 0.7 + Math.random() * 0.7,
+    ph: Math.random() * 6.28,
+  }));
+
+  // Walkable Chibi Player Avatar (自由散步小人)
+  const player = new THREE.Group();
+  const pBody = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.45, 2.8, 10), toon({ color: '#ff6b6b' }));
+  pBody.position.y = 1.6; player.add(pBody);
+  const pHead = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 10), toon({ color: '#ffe1c6' }));
+  pHead.position.y = 3.9; player.add(pHead);
+  const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.3, 12), toon({ color: '#f7d372' }));
+  hatBrim.position.y = 4.9; player.add(hatBrim);
+  const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 1.1, 12), toon({ color: '#f7d372' }));
+  hatTop.position.y = 5.5; player.add(hatTop);
+  const hatRibbon = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.3, 12), toon({ color: '#e64545' }));
+  hatRibbon.position.y = 5.1; player.add(hatRibbon);
+  const pRing = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.0, 18), new THREE.MeshBasicMaterial({ color: '#ffe066', side: THREE.DoubleSide }));
+  pRing.rotation.x = -Math.PI / 2; pRing.position.y = 0.25; player.add(pRing);
+  player.visible = false;
+  group.add(player);
+
   let festivalOn = false;
+  let seasonMode = 0; // 0 clear, 1 blossom, 2 rain
   let timer = 0;
   const dummy = new THREE.Object3D();
 
   return {
     group,
+    player,
     get active() { return festivalOn; },
+    get season() { return seasonMode; },
     setFestival(on) {
       festivalOn = on;
       lanternGroup.visible = on;
       if (on) { spawnFirework(); spawnFirework(); }
     },
+    setSeason(mode) {
+      seasonMode = mode % 3;
+      petalMesh.visible = seasonMode === 1;
+      rainMesh.visible = seasonMode === 2;
+    },
     triggerBurst(x, z) {
       spawnFirework(x, z);
     },
-    update(dt, t) {
+    update(dt, t, center) {
       if (festivalOn) {
         for (const m of lanterns) {
           const u = m.userData;
@@ -73,6 +123,32 @@ export function buildFestivalEffects() {
         }
         timer += dt;
         if (timer > 1.35) { timer = 0; spawnFirework(); }
+      }
+
+      if (seasonMode === 1 && center) {
+        for (let i = 0; i < PCOUNT; i++) {
+          const p = pSeeds[i];
+          p.y -= 26 * p.spd * dt;
+          if (p.y < 0) p.y = 260;
+          dummy.position.set(center.x + p.ox + Math.sin(t * 1.5 + p.ph) * 18, center.y + p.y, center.z + p.oz + Math.cos(t * 1.2 + p.ph) * 14);
+          dummy.rotation.set(t * 1.5 + p.ph, t * 2 + p.ph, p.ph);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          petalMesh.setMatrixAt(i, dummy.matrix);
+        }
+        petalMesh.instanceMatrix.needsUpdate = true;
+      } else if (seasonMode === 2 && center) {
+        for (let i = 0; i < PCOUNT; i++) {
+          const p = pSeeds[i];
+          p.y -= 240 * p.spd * dt;
+          if (p.y < 0) p.y = 260;
+          dummy.position.set(center.x + p.ox, center.y + p.y, center.z + p.oz);
+          dummy.rotation.set(0, 0, 0.14);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          rainMesh.setMatrixAt(i, dummy.matrix);
+        }
+        rainMesh.instanceMatrix.needsUpdate = true;
       }
 
       for (let i = bursts.length - 1; i >= 0; i--) {

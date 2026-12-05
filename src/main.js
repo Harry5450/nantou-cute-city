@@ -108,41 +108,51 @@ scene.add(festival.group);
 // ---------------------------------------------------------------------------
 let lang = 'zh';
 const STAMP_KEY = 'nantou_3d_stamps_v1';
+const EGG_KEY = 'nantou_3d_eggs_v1';
 const stamps = new Set(JSON.parse(localStorage.getItem(STAMP_KEY) || '[]'));
+const foundEggs = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]'));
 
 const I18N = {
   zh: {
     title: '🏡 南投市區＆中興新村 3D 可愛地圖',
-    sub: '真實地形建築｜139單車隊・體育場慢跑・燈會煙火・點車跟隨',
+    sub: '25 座真實地標｜139單車・體育場慢跑・燈會煙火・自由散步・找彩蛋',
     time: '🕒 時間',
-    hint: '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨',
+    hint: '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物',
     overview: '🗺️ 南投＋中興全景',
-    all: '全部 (19)', city: '🏛️ 南投市區', zx: '⛩️ 中興新村', scenic: '🌳 景觀工廠', food: '🍜 美食特產',
+    all: '全部 (25)', city: '🏛️ 南投市區', zx: '⛩️ 中興新村', scenic: '🌳 景觀工廠', food: '🍜 美食特產',
     labelsOn: '🏷️ 地標：開', labelsOff: '🏷️ 地標：關',
     festivalOn: '🎆 燈會：開', festivalOff: '🎆 南投燈會',
-    ride: '🚌 搭車逛南投', postcard: '📸 拍明信片',
+    ride: '🚌 搭車逛南投', walkOn: '🚶 散步中', walkOff: '🚶 自由散步',
+    seasons: ['☀️ 晴朗', '🌸 飄花', '🌧️ 陣雨'],
+    postcard: '📸 明信片',
     gmaps: '📍 Google 地圖導航',
     fortuneBtn: '🏮 求一支今日南投運勢籤',
     fwBtn: '🎆 在貓羅溪放煙火！',
-    stampText: (n, tot) => n >= tot ? `🏆 已集滿全部 ${tot} 枚南投印章！` : `🎴 探索集章：${n} / ${tot}`,
+    stampText: (n, tot) => n >= tot ? `🏆 已集滿 ${tot} 枚南投印章！` : `🎴 集章：${n}/${tot}`,
+    eggText: (n) => n >= 3 ? '🥚 彩蛋：3/3 全找到！' : `🥚 隱藏動物：${n}/3`,
+    eggFound: (name, n) => `🎉 找到隱藏彩蛋：${name}！（${n}/3）`,
     followNames: { bus: '🚌 南投公車', cyclist139: '🚴 139 縣道公路車', zxbike: '🚲 中興新村單車', scooter: '🛵 南投市區機車', car: '🚗 市區小客車' },
     following: (who) => `正在跟隨 ${who} 逛南投…`,
     nextVeh: '換一台', stopFollow: '結束跟隨',
   },
   en: {
     title: '🏡 Nantou & Zhongxing 3D Cute Map',
-    sub: 'Real OSM/DEM · Route 139 Cyclists · Runners · Lantern Festival',
+    sub: '25 Landmarks · Cyclists · Runners · Lantern Fest · Free Walk · Easter Eggs',
     time: '🕒 Time',
-    hint: 'Drag rotate · Right-drag pan · Scroll zoom · Click vehicle to follow',
+    hint: 'Drag rotate · Right-drag pan · Scroll zoom · Click vehicles or hidden animals',
     overview: '🗺️ Full Overview',
-    all: 'All (19)', city: '🏛️ Downtown', zx: '⛩️ Zhongxing', scenic: '🌳 Scenic', food: '🍜 Local Food',
+    all: 'All (25)', city: '🏛️ Downtown', zx: '⛩️ Zhongxing', scenic: '🌳 Scenic', food: '🍜 Local Food',
     labelsOn: '🏷️ Pins: ON', labelsOff: '🏷️ Pins: OFF',
     festivalOn: '🎆 Festival: ON', festivalOff: '🎆 Lantern Fest',
-    ride: '🚌 Ride & Follow', postcard: '📸 Postcard',
+    ride: '🚌 Ride & Follow', walkOn: '🚶 Walking', walkOff: '🚶 Free Walk',
+    seasons: ['☀️ Clear', '🌸 Petals', '🌧️ Rain'],
+    postcard: '📸 Postcard',
     gmaps: '📍 Open in Google Maps',
     fortuneBtn: '🏮 Draw a Nantou Fortune Slip',
     fwBtn: '🎆 Launch Fireworks!',
-    stampText: (n, tot) => n >= tot ? `🏆 All ${tot} Nantou Stamps Collected!` : `🎴 Explorer Stamps: ${n} / ${tot}`,
+    stampText: (n, tot) => n >= tot ? `🏆 All ${tot} Stamps!` : `🎴 Stamps: ${n}/${tot}`,
+    eggText: (n) => n >= 3 ? '🥚 Eggs: 3/3 Found!' : `🥚 Hidden Pets: ${n}/3`,
+    eggFound: (name, n) => `🎉 Found Hidden Pet: ${name}! (${n}/3)`,
     followNames: { bus: '🚌 Nantou Bus', cyclist139: '🚴 Route 139 Cyclist', zxbike: '🚲 Zhongxing Bike', scooter: '🛵 City Scooter', car: '🚗 City Car' },
     following: (who) => `Following ${who} around Nantou…`,
     nextVeh: 'Next', stopFollow: 'Exit Follow',
@@ -158,8 +168,18 @@ const FORTUNES = [
 ];
 
 const stampEl = document.getElementById('stamp-badge');
+const eggEl = document.getElementById('egg-badge');
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3800);
+}
 function updateStampUI() {
   stampEl.textContent = I18N[lang].stampText(stamps.size, LANDMARKS.length);
+  eggEl.textContent = I18N[lang].eggText(foundEggs.size);
 }
 function collectStamp(id) {
   if (!stamps.has(id)) {
@@ -167,6 +187,13 @@ function collectStamp(id) {
     localStorage.setItem(STAMP_KEY, JSON.stringify([...stamps]));
     updateStampUI();
   }
+}
+function collectEgg(egg, worldPos) {
+  foundEggs.add(egg.id);
+  localStorage.setItem(EGG_KEY, JSON.stringify([...foundEggs]));
+  updateStampUI();
+  festival.triggerBurst(worldPos.x, worldPos.z);
+  showToast(I18N[lang].eggFound(lang === 'zh' ? egg.nameZh : egg.nameEn, foundEggs.size));
 }
 
 // ---------------------------------------------------------------------------
@@ -325,7 +352,7 @@ document.getElementById('btn-follow-next').addEventListener('click', () => {
 });
 document.getElementById('btn-follow-exit').addEventListener('click', stopFollow);
 
-// Click on any moving vehicle on the map to follow it!
+// Click on hidden animals (Easter eggs) OR moving vehicles!
 const raycaster = new THREE.Raycaster();
 const ptrDown = { x: 0, y: 0 };
 renderer.domElement.addEventListener('pointerdown', (e) => { ptrDown.x = e.clientX; ptrDown.y = e.clientY; });
@@ -333,10 +360,51 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (Math.hypot(e.clientX - ptrDown.x, e.clientY - ptrDown.y) > 6) return;
   const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
+  const eggHits = raycaster.intersectObjects(landmarks.eggs, false);
+  if (eggHits.length && eggHits[0].object.userData.egg) {
+    collectEgg(eggHits[0].object.userData.egg, eggHits[0].point);
+    return;
+  }
   const hits = raycaster.intersectObjects(agents.clickable, false);
   if (hits.length && hits[0].instanceId !== undefined) {
     startFollow(hits[0].object.userData.agentType, hits[0].instanceId);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Walkable Chibi Avatar (自由散步模式: WASD / Arrow Keys / Mobile D-Pad)
+// ---------------------------------------------------------------------------
+let walkMode = false;
+const walkPos = new THREE.Vector3(cx0, H(cx0, cz0), cz0);
+const keys = { up: false, down: false, left: false, right: false };
+const dpadEl = document.getElementById('dpad');
+const walkBtn = document.getElementById('btn-walk');
+
+function setWalkMode(on) {
+  walkMode = on;
+  festival.player.visible = on;
+  dpadEl.style.display = on ? 'grid' : 'none';
+  walkBtn.classList.toggle('btn-active', on);
+  walkBtn.textContent = on ? I18N[lang].walkOn : I18N[lang].walkOff;
+  if (on) {
+    stopFollow();
+    fly = null;
+    walkPos.set(controls.target.x, H(controls.target.x, controls.target.z), controls.target.z);
+    festival.player.position.copy(walkPos);
+    camera.zoom = Math.max(camera.zoom, 6.5);
+    camera.updateProjectionMatrix();
+  }
+}
+walkBtn.addEventListener('click', () => setWalkMode(!walkMode));
+
+const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+window.addEventListener('keydown', (e) => { if (keyMap[e.code]) keys[keyMap[e.code]] = true; });
+window.addEventListener('keyup', (e) => { if (keyMap[e.code]) keys[keyMap[e.code]] = false; });
+document.querySelectorAll('[data-dir]').forEach((b) => {
+  const d = b.dataset.dir;
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[d] = true; });
+  b.addEventListener('pointerup', () => { keys[d] = false; });
+  b.addEventListener('pointerleave', () => { keys[d] = false; });
 });
 
 // ---------------------------------------------------------------------------
@@ -354,7 +422,7 @@ function flyTo(targetPos, zoom = 4) {
 }
 
 // ---------------------------------------------------------------------------
-// Time-of-day, Lantern Festival Mode & Postcard Export
+// Time-of-day, Lantern Festival, Season Atmosphere & Postcard Export
 // ---------------------------------------------------------------------------
 let hour = 10.5;
 let simSpeed = 1;
@@ -432,6 +500,13 @@ labelBtn.addEventListener('click', () => {
   labelBtn.textContent = showLabels ? I18N[lang].labelsOn : I18N[lang].labelsOff;
 });
 
+const seasonBtn = document.getElementById('btn-season');
+seasonBtn.addEventListener('click', () => {
+  festival.setSeason(festival.season + 1);
+  seasonBtn.classList.toggle('btn-active', festival.season > 0);
+  seasonBtn.textContent = I18N[lang].seasons[festival.season];
+});
+
 const festBtn = document.getElementById('btn-festival');
 festBtn.addEventListener('click', () => {
   const next = !festival.active;
@@ -440,6 +515,7 @@ festBtn.addEventListener('click', () => {
   festBtn.textContent = next ? I18N[lang].festivalOn : I18N[lang].festivalOff;
   if (next) {
     stopFollow();
+    setWalkMode(false);
     applyTime(20.5);
     const [rx, rz] = ll2xz(23.9102, 120.6952);
     flyTo(new THREE.Vector3(rx, H(rx, rz) + 40, rz), 2.4);
@@ -466,7 +542,7 @@ document.getElementById('btn-postcard').addEventListener('click', () => {
   g.fillText('🏡 南投散步中 · Nantou 3D Cute City', pad + 6, cv.height - 24);
   g.font = 'bold 18px "Noto Sans TC", sans-serif';
   g.fillStyle = '#c45d3c';
-  const stampStr = `🎴 ${stamps.size}/${LANDMARKS.length} STAMPS`;
+  const stampStr = `🎴 ${stamps.size}/${LANDMARKS.length}  🥚 ${foundEggs.size}/3`;
   g.fillText(stampStr, cv.width - pad - g.measureText(stampStr).width - 6, cv.height - 26);
   const link = document.createElement('a');
   link.download = 'nantou-3d-postcard.png';
@@ -489,6 +565,8 @@ function applyLang() {
   document.querySelector('[data-cat="food"]').textContent = t.food;
   labelBtn.textContent = showLabels ? t.labelsOn : t.labelsOff;
   festBtn.textContent = festival.active ? t.festivalOn : t.festivalOff;
+  seasonBtn.textContent = t.seasons[festival.season];
+  walkBtn.textContent = walkMode ? t.walkOn : t.walkOff;
   document.getElementById('btn-ride').textContent = t.ride;
   document.getElementById('btn-postcard').textContent = t.postcard;
   document.getElementById('btn-follow-next').textContent = t.nextVeh;
@@ -533,6 +611,8 @@ applyTime(10.5);
 const clock = new THREE.Clock();
 const projV = new THREE.Vector3();
 const lastShadowTarget = controls.target.clone();
+const camFwd = new THREE.Vector3();
+const camRight = new THREE.Vector3();
 
 function animate() {
   requestAnimationFrame(animate);
@@ -554,7 +634,28 @@ function animate() {
   if (simSpeed > 0) {
     for (const fn of landmarks.animated) fn(uniforms.uTime.value);
     agents.update(dt, uniforms.uTime.value);
-    festival.update(rawDt, uniforms.uTime.value);
+    festival.update(rawDt, uniforms.uTime.value, controls.target);
+  }
+
+  // Walkable chibi avatar movement (relative to current camera orientation)
+  if (walkMode) {
+    const mx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    const mz = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+    if (mx || mz) {
+      camera.getWorldDirection(camFwd);
+      camFwd.y = 0; camFwd.normalize();
+      camRight.crossVectors(camFwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const move = new THREE.Vector3().addScaledVector(camFwd, mz).addScaledVector(camRight, mx).normalize();
+      const spd = 45 * rawDt;
+      walkPos.x = Math.min(X1 - 20, Math.max(X0 + 20, walkPos.x + move.x * spd));
+      walkPos.z = Math.min(Z1 - 20, Math.max(Z0 + 20, walkPos.z + move.z * spd));
+      walkPos.y = H(walkPos.x, walkPos.z) + 0.6;
+      festival.player.position.set(walkPos.x, walkPos.y + Math.abs(Math.sin(uniforms.uTime.value * 12)) * 1.1, walkPos.z);
+      festival.player.rotation.y = Math.atan2(move.x, move.z);
+      const delta = walkPos.clone().sub(controls.target).multiplyScalar(0.18);
+      controls.target.add(delta);
+      camera.position.add(delta);
+    }
   }
 
   // Smooth chase follow-cam

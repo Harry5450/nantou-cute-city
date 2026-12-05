@@ -15,23 +15,31 @@ export const LANDMARKS = [
     desc: '玉井街5號｜挑高入口雨遮大門、立柱與階梯前廣場，緊鄰市區生活圈。',
     descEn: 'No. 5 Yujing St | Recognizable teal entrance canopy, columns & civic steps.' },
   { id: 'tax', cat: 'city', name: '南投稅務出張所', en: 'Tax Office (White House)', emoji: '🏰', lat: 23.91084, lon: 120.68447,
-    wall: '#ffffff', roof: '#5a616e', h: 9, find: '南投稅務出張所', zoom: 6,
-    desc: '中山街260號｜日治時期白色洋風歷史建築，素有「南投小白宮」之稱，門口有超萌大白貓！',
-    descEn: 'No. 260 Zhongshan St | Japanese-era white Western heritage hall with a giant white cat mascot.' },
+    wall: '#ffffff', roof: '#8ea7bf', h: 9, find: '南投稅務出張所', zoom: 6,
+    desc: '中山街260號｜日治時期白色洋風歷史建築，素有「南投小白宮」之稱，門口躲著超萌大白貓（點牠試試看）！',
+    descEn: 'No. 260 Zhongshan St | Japanese-era white Western heritage hall — click the white cat mascot!' },
   { id: 'temple', cat: 'city', name: '配天宮', en: 'Peitian Temple', emoji: '🏮', lat: 23.90649, lon: 120.68590,
     wall: '#e85b4a', roof: '#f4a23c', h: 10, zoom: 6,
     desc: '中山街61號｜建於清嘉慶年間的南投城隍廟，重簷飛簷、牌樓與紅燈籠超有年味。',
     descEn: 'No. 61 Zhongshan St | Historic Qing-dynasty City God temple with swallowtail roofs & red lanterns.' },
   { id: 'academy', cat: 'city', name: '藍田書院', en: 'Lantian Academy', emoji: '📜', lat: 23.90744, lon: 120.68443,
-    wall: '#d8644e', roof: '#586070', h: 7, zoom: 6,
-    desc: '文昌街140號｜清道光年縣定古蹟，紅磚白牆三合院與院內「敬聖亭」惜字亭。',
-    descEn: 'No. 140 Wenchang St | 1831 heritage Confucian academy with courtyard & Jingsheng Pavilion.' },
+    wall: '#f5d0b5', roof: '#c46b52', h: 7, zoom: 6,
+    desc: '文昌街140號｜清道光年縣定古蹟，紅瓦紅磚三合院與院內「敬聖亭」惜字亭。',
+    descEn: 'No. 140 Wenchang St | 1831 heritage Confucian academy with terracotta roof & Jingsheng Pavilion.' },
+  { id: 'wudede', cat: 'city', name: '南投武德殿', en: 'Nantou Wudede', emoji: '⛩️', lat: 23.90942, lon: 120.68401,
+    wall: '#f7ecd8', roof: '#889bb0', h: 9, find: '南投縣史館主題展示館', zoom: 6,
+    desc: '彰南路二段65號｜日治時期傳統武道場古蹟，日式歇山屋頂與木造軒廊，現為南投縣文化園區。',
+    descEn: 'No. 65 Zhangnan Rd Sec. 2 | 1937 Japanese martial arts hall heritage site & cultural park.' },
+  { id: 'theater', cat: 'city', name: '南投大戲院', en: 'Nantou Century Theater', emoji: '🎬', lat: 23.90802, lon: 120.68783,
+    wall: '#fbe4c4', roof: '#e66c5c', h: 11, zoom: 6.5,
+    desc: '大同街87號｜傳承百年的南投老戲院！復古霓虹看板＋超萌巨型爆米花桶，承載在地人看電影回憶。',
+    descEn: 'No. 87 Datong St | Century-old local cinema with retro marquee & giant popcorn bucket!' },
   { id: 'stadium', cat: 'city', name: '南投縣體育場', en: 'Nantou Stadium', emoji: '🏟️', lat: 23.90523, lon: 120.68193, zoom: 4.2,
     desc: '南崗一路｜標準紅土田徑跑道（有小人在慢跑！）、中央草皮、看台雨棚與四座夜間照明燈塔。',
     descEn: 'Nangang 1st Rd | Red running track with live joggers, soccer pitch, grandstand & floodlights.' },
   { id: 'river', cat: 'city', name: '貓羅溪', en: 'Maoluo River', emoji: '🏞️', lat: 23.9102, lon: 120.6952, zoom: 2.5,
-    desc: '貫穿南投市的母親河，沿岸卵石沙洲、綠美橋與河濱自行車道，也是每年南投燈會煙火主場！',
-    descEn: 'Nantou City’s mother river with red arch footbridge — home of the annual Nantou Lantern Festival!' },
+    desc: '貫穿南投市的母親河，沿岸卵石沙洲、綠美橋與白鷺鷥，也是每年南投燈會煙火主場！',
+    descEn: 'Nantou City’s mother river with red arch footbridge, egrets & annual Lantern Festival fireworks!' },
 
   // --- 中興新村 ---
   { id: 'zx_gate', cat: 'zx', name: '中興新村牌樓', en: 'Zhongxing Arch & Lotus', emoji: '⛩️', lat: 23.95528, lon: 120.68150, zoom: 5,
@@ -49,8 +57,16 @@ export const LANDMARKS = [
     wall: '#f4f0e4', roof: '#8aa8b8', h: 12, find: '臺灣省政資料館', zoom: 5.5,
     desc: '中正路2號｜展示臺灣省政歷史與中興新村花園城市規劃的經典建築。',
     descEn: 'No. 2 Zhongzheng Rd | Exhibition hall preserving Taiwan’s garden-city history.' },
+  { id: 'historica', cat: 'zx', name: '國史館臺灣文獻館', en: 'Taiwan Historica', emoji: '🏯', lat: 23.93700, lon: 120.70078,
+    wall: '#fbf2e0', roof: '#f0b84a', h: 16, find: '文獻大樓', zoom: 4.8,
+    desc: '光明一路254號｜氣派的傳統宮殿式金黃屋頂建築群，典藏珍貴臺灣歷史文獻。',
+    descEn: 'No. 254 Guangming 1st Rd | Grand golden palace-roofed archive museum of Taiwanese history.' },
 
   // --- 景觀與觀光工廠 ---
+  { id: 'expo', cat: 'scenic', name: '南投燈會主場・會展中心', en: 'Nantou Expo & Lantern Hub', emoji: '🏮', lat: 23.92554, lon: 120.68750,
+    wall: '#eef5fc', roof: '#7eb2db', h: 14, find: '南投縣農工商會展中心', zoom: 4.6,
+    desc: '祖祠東路26號｜每年新春「南投燈會」與世界茶業博覽會主場地，門口有發光燈會大拱門！',
+    descEn: 'No. 26 Zuci E. Rd | Main venue for the Nantou Lantern Festival & World Tea Expo.' },
   { id: 'winery', cat: 'scenic', name: '南投酒廠', en: 'Nantou Winery (OMAR)', emoji: '🍶', lat: 23.92269, lon: 120.70339, zoom: 4.5,
     desc: '東山路82號｜紅磚酒廠、高聳煙囪、巨型紹興酒甕地標與世界聞名的 OMAR 威士忌橡木桶。',
     descEn: 'No. 82 Dongshan Rd | Red-brick distillery, smoking chimney, giant wine jar & OMAR whisky barrels.' },
@@ -59,8 +75,11 @@ export const LANDMARKS = [
     desc: '工業南六路6號｜超吸睛玻璃帷幕建築內矗立 30 公尺木構「生命樹」，南投人氣新地標！',
     descEn: 'No. 6 Gongye S. 6th Rd | Glass cultural hub housing a 30m wooden Tree of Life.' },
   { id: 'skybridge', cat: 'scenic', name: '猴探井天空之橋', en: 'Houtanjing Sky Bridge', emoji: '🌉', lat: 23.90767, lon: 120.63197, zoom: 3.8,
-    desc: '猴探井街300號｜全長 204 公尺「微笑天梯」白色吊橋與觀景尖塔，旁邊 139 縣道滿滿公路車騎士！',
-    descEn: 'No. 300 Houtanjing St | 204m smiling suspension bridge on Bagua Ridge, popular with Route 139 cyclists.' },
+    desc: '猴探井街300號｜全長 204 公尺「微笑天梯」白色吊橋與觀景尖塔，旁邊還藏著八卦山小猴子喔！',
+    descEn: 'No. 300 Houtanjing St | 204m smiling suspension bridge — spot the hidden Bagua monkey nearby!' },
+  { id: 'cypress', cat: 'scenic', name: '139縣道・落羽松森林', en: 'Bagua Bald Cypress Forest', emoji: '🌲', lat: 23.91950, lon: 120.63880, zoom: 4.8,
+    desc: '八卦路710號｜139 縣道最夢幻的秋冬秘境！整片金黃橘紅落羽松林，單車族必停拍照點。',
+    descEn: 'No. 710 Bagua Rd | Dreamy autumn orange-and-gold bald cypress grove along Route 139.' },
 
   // --- 美食與在地特產 ---
   { id: 'noodle', cat: 'food', name: '南投市場・友德意麵', en: 'Youde Nantou Noodles', emoji: '🍜', lat: 23.90615, lon: 120.68695, zoom: 6.8,
@@ -71,8 +90,11 @@ export const LANDMARKS = [
     descEn: 'No. 2 Sanhe 3rd Rd | Famous Taiwanese chewy meatball filled with bamboo shoots & pork.' },
   { id: 'icebrick', cat: 'food', name: '正典牛乳大王・第三市場', en: 'Zhengdian Ice Brick', emoji: '🍧', lat: 23.94484, lon: 120.69696,
     wall: '#fff4e0', roof: '#f29f74', h: 8, find: '第三市場', zoom: 6.2,
-    desc: '中興新村第三市場｜來中興新村必排隊的「餅乾三明治冰磚」與老胡麵館、桂花酸梅湯！',
+    desc: '中興新村第三市場｜來中興新村必排隊的「餅乾三明治冰磚」與桂花酸梅湯！',
     descEn: '3rd Market, Zhongxing | Iconic crispy soda-cracker ice-cream sandwich brick & plum juice.' },
+  { id: 'laohu', cat: 'food', name: '中興新村・老胡麵館', en: 'Laohu Beef Noodles', emoji: '🍲', lat: 23.95021, lon: 120.69314, zoom: 6.5,
+    desc: '光華路98號｜中興新村超人氣眷村老麵館！招牌紅燒牛肉麵與滿滿滷味小菜飄香數十年。',
+    descEn: 'No. 98 Guanghua Rd | Beloved vintage village noodle shop famous for braised beef noodles.' },
   { id: 'sunnyhills', cat: 'food', name: '微熱山丘・土鳳梨酥', en: 'SunnyHills Pineapple', emoji: '🍍', lat: 23.93364, lon: 120.63819, zoom: 5.5,
     desc: '八卦路1100巷2號｜八卦山 139 縣道旁的紅磚三合院，四周滿是土鳳梨田，奉茶配土鳳梨酥超療癒。',
     descEn: 'Ln. 1100, Bagua Rd | Traditional courtyard surrounded by Bagua pineapple fields, famous for pineapple cakes.' },
@@ -121,8 +143,7 @@ function hipRoof(hx, hz, h, color) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
   g.setIndex(idx);
   const ng = g.toNonIndexed(); ng.computeVertexNormals();
-  const mesh = new THREE.Mesh(ng, toon({ color, side: THREE.DoubleSide }));
-  mesh.castShadow = true;
+  const mesh = new THREE.Mesh(ng, toon({ color, side: THREE.FrontSide }));
   return mesh;
 }
 
@@ -208,6 +229,16 @@ export function buildLandmarks(info) {
   const anchors = [];
   const night = [];
   const animated = []; // { fn(t) }
+  const eggs = []; // clickable hidden animal meshes
+
+  function tagEgg(obj, id, nameZh, nameEn) {
+    obj.traverse((c) => {
+      if (c.isMesh) {
+        c.userData.egg = { id, nameZh, nameEn };
+        eggs.push(c);
+      }
+    });
+  }
 
   // Helper: find nearest road point to orient building entrances toward the actual street
   function faceStreetAngle(cx, cz) {
@@ -231,7 +262,6 @@ export function buildLandmarks(info) {
         }
       }
       if (best) {
-        // Add cute red arch footbridge (綠美橋意象) spanning near Maoluo River
         const [bx, bz] = best, by = H(bx, bz);
         const br = new THREE.Group();
         const arch = new THREE.Mesh(new THREE.TorusGeometry(24, 1.3, 8, 24, Math.PI), toon({ color: '#e65545' }));
@@ -240,6 +270,25 @@ export function buildLandmarks(info) {
         deck.position.y = 2.0; br.add(deck);
         br.position.set(bx, by, bz); br.rotation.y = 0.55;
         group.add(br);
+        // Hidden Easter egg #3: Cute White Egret (貓羅溪白鷺鷥)
+        const egret = new THREE.Group();
+        const ew = toon({ color: '#ffffff' }), beakM = toon({ color: '#ffb830' });
+        const eb = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), ew);
+        eb.scale.set(0.85, 0.75, 1.3); eb.position.y = 4.2; egret.add(eb);
+        const en = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 3.2, 6), ew);
+        en.position.set(0, 6.2, 1.4); egret.add(en);
+        const eh = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), ew);
+        eh.position.set(0, 7.8, 1.7); egret.add(eh);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 6), beakM);
+        beak.rotation.x = Math.PI / 2; beak.position.set(0, 7.8, 3.2); egret.add(beak);
+        for (const sx of [-0.6, 0.6]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 3.6, 5), beakM);
+          leg.position.set(sx, 1.8, 0); egret.add(leg);
+        }
+        egret.position.set(bx + 26, H(bx + 26, bz + 18), bz + 18);
+        animated.push((t) => { egret.position.y = H(bx + 26, bz + 18) + Math.abs(Math.sin(t * 2.4)) * 1.4; });
+        tagEgg(egret, 'egret', '🦢 貓羅溪白鷺鷥', '🦢 Maoluo River White Egret');
+        group.add(egret);
         anchors.push({ L, pos: new THREE.Vector3(bx, by + 26, bz), zoom: L.zoom });
       }
       continue;
@@ -335,31 +384,33 @@ export function buildLandmarks(info) {
       continue;
     }
 
-    // 3. 南投稅務出張所（小白宮＋可愛大白貓）
+    // 3. 南投稅務出張所（小白宮＋可愛大白貓彩蛋）
     if (L.id === 'tax') {
       const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
       const gy = inf ? inf.ground : y, top = inf ? inf.top : y + 9;
       const g = new THREE.Group();
       if (ob) {
-        const rf = hipRoof(ob.hx * 1.08, ob.hz * 1.08, 4.2, '#5a616e');
+        const rf = hipRoof(ob.hx * 1.06, ob.hz * 1.06, 4.0, '#8ea7bf');
         rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; g.add(rf);
       }
-      // Cute giant white cat mascot (蘿西大白貓) sitting on roof/front
+      // Hidden Easter egg #1: Cute giant white cat mascot (蘿西大白貓)
       const cat = new THREE.Group();
       const white = toon({ color: '#ffffff' }), pink = toon({ color: '#ffb5c5' }), dark = toon({ color: '#3b3536' });
-      const body = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 10), white);
-      body.scale.set(1, 1.15, 0.95); body.position.y = 2.6; cat.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(2.1, 12, 10), white);
-      head.position.y = 5.6; cat.add(head);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 10), white);
+      body.scale.set(1, 1.15, 0.95); body.position.y = 2.8; cat.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(2.3, 12, 10), white);
+      head.position.y = 6.0; cat.add(head);
       for (const sd of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.5, 4), white);
-        ear.position.set(sd * 1.2, 7.5, 0); ear.rotation.z = -sd * 0.2; cat.add(ear);
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), dark);
-        eye.position.set(sd * 0.7, 5.8, 1.9); cat.add(eye);
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.6, 4), white);
+        ear.position.set(sd * 1.3, 8.0, 0); ear.rotation.z = -sd * 0.2; cat.add(ear);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), dark);
+        eye.position.set(sd * 0.75, 6.2, 2.05); cat.add(eye);
       }
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 6), pink);
-      nose.position.set(0, 5.3, 2.05); cat.add(nose);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), pink);
+      nose.position.set(0, 5.7, 2.2); cat.add(nose);
       cat.position.set(cx + 10, gy, cz + 10);
+      animated.push((t) => { cat.rotation.y = Math.sin(t * 2.2) * 0.25; });
+      tagEgg(cat, 'cat', '🐱 稅務出張所・大白貓蘿西', '🐱 Tax Office Giant White Cat');
       g.add(cat);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(cx, top + 12, cz), zoom: L.zoom });
@@ -375,7 +426,6 @@ export function buildLandmarks(info) {
       if (ob) {
         const roof = templeRoof(ob.hx, ob.hz, '#f08a3c', '#2fae9a');
         roof.position.set(cx, top, cz); roof.rotation.y = ang; g.add(roof);
-        // Red glowing lanterns
         const lm = toon({ color: '#ff4b3e', emissive: '#ff3b2e', emissiveIntensity: 0.25 });
         night.push(lm);
         const ux = Math.cos(ob.ang), uz = Math.sin(ob.ang);
@@ -385,7 +435,6 @@ export function buildLandmarks(info) {
           lan.position.set(cx + ux * k * ob.hx * 0.35 - uz * (ob.hz + 1.5), top - 1.8, cz + uz * k * ob.hx * 0.35 + ux * (ob.hz + 1.5));
           g.add(lan);
         }
-        // Temple front archway (牌樓) & golden incense burner
         const fx = -uz, fz = ux;
         const gate = new THREE.Group();
         for (const sx of [-5, 5]) {
@@ -406,29 +455,64 @@ export function buildLandmarks(info) {
       continue;
     }
 
-    // 5. 藍田書院: traditional dark-tile Sanheyuan + hexagonal 敬聖亭 (惜字亭)
+    // 5. 藍田書院: bright warm terracotta traditional roof + hexagonal 敬聖亭 (惜字亭)
     if (L.id === 'academy') {
       const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
       const gy = inf ? inf.ground : y, top = inf ? inf.top : y + 7;
       const g = new THREE.Group();
       if (ob) {
-        const rf = hipRoof(ob.hx * 1.12, ob.hz * 1.12, Math.min(ob.hx, ob.hz) * 0.55, '#586070');
+        const rf = hipRoof(ob.hx * 1.1, ob.hz * 1.1, Math.min(ob.hx, ob.hz) * 0.52, '#d46d52');
         rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; g.add(rf);
       }
-      // Hexagonal 敬聖亭 (惜字亭)
       const pag = new THREE.Group();
-      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 3.2, 6), toon({ color: '#d8644e' }));
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 3.2, 6), toon({ color: '#e07a5f' }));
       b1.position.y = 1.6; pag.add(b1);
-      const r1 = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.8, 6), toon({ color: '#586070' }));
+      const r1 = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.8, 6), toon({ color: '#8ea4ba' }));
       r1.position.y = 3.9; pag.add(r1);
-      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.1, 2.0, 6), toon({ color: '#f5ead6' }));
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.1, 2.0, 6), toon({ color: '#fff3de' }));
       b2.position.y = 5.2; pag.add(b2);
-      const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.6, 6), toon({ color: '#586070' }));
+      const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.6, 6), toon({ color: '#8ea4ba' }));
       r2.position.y = 6.9; pag.add(r2);
       pag.position.set(cx + 12, gy, cz + 10);
       g.add(pag);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(cx, top + 12, cz), zoom: L.zoom });
+      continue;
+    }
+
+    // 5b. 南投武德殿（文化園區：日式歇山屋頂）
+    if (L.id === 'wudede') {
+      const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
+      const top = inf ? inf.top : y + 9;
+      if (ob) {
+        const rf = hipRoof(ob.hx * 1.12, ob.hz * 1.12, Math.min(ob.hx, ob.hz) * 0.55, '#889bb0');
+        rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; group.add(rf);
+      }
+      anchors.push({ L, pos: new THREE.Vector3(cx, top + 12, cz), zoom: L.zoom });
+      continue;
+    }
+
+    // 5c. 南投大戲院（復古霓虹看板＋巨型爆米花桶！）
+    if (L.id === 'theater') {
+      const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
+      const top = inf ? inf.top : y + 11;
+      const g = new THREE.Group();
+      const neon = toon({ color: '#ff6b6b', emissive: '#ff4d4d', emissiveIntensity: 0.4 });
+      night.push(neon);
+      const marq = new THREE.Mesh(new THREE.BoxGeometry(14, 3.2, 2.5), neon);
+      marq.position.set(0, 1.8, 0); g.add(marq);
+      // Giant striped popcorn bucket!
+      const buck = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.2, 6.2, 10), toon({ color: '#ff595e' }));
+      buck.position.set(0, 6.2, 0); g.add(buck);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(3.9, 3.5, 2.2, 10), toon({ color: '#ffffff' }));
+      band.position.set(0, 6.2, 0); g.add(band);
+      for (const [px, py, pz] of [[0, 10.2, 0], [-1.8, 9.8, 1.2], [1.8, 9.7, -1.0], [1.2, 9.9, 1.6], [-1.5, 9.6, -1.4]]) {
+        const pop = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6), toon({ color: '#fff2b2' }));
+        pop.position.set(px, py, pz); g.add(pop);
+      }
+      g.position.set(cx, top, cz);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(cx, top + 15, cz), zoom: L.zoom });
       continue;
     }
 
@@ -646,11 +730,10 @@ export function buildLandmarks(info) {
       continue;
     }
 
-    // 13. 猴探井天空之橋 + 觀景尖塔
+    // 13. 猴探井天空之橋 + 觀景尖塔 + 八卦山小猴子彩蛋
     if (L.id === 'skybridge') {
       const { obj, top, lamps } = skyBridge(x, z);
       group.add(obj); night.push(lamps);
-      // Iconic Houtanjing spire tower (猴探井觀景尖塔)
       const spire = new THREE.Group();
       const sb = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 14, 8), toon({ color: '#f5efe2' }));
       sb.position.y = 7; spire.add(sb);
@@ -658,17 +741,99 @@ export function buildLandmarks(info) {
       sr.position.y = 18; spire.add(sr);
       spire.position.set(x + 35, H(x + 35, z - 25), z - 25);
       group.add(spire);
+      // Hidden Easter egg #2: Cute Bagua Mountain Monkey (八卦山小猴子)
+      const mky = new THREE.Group();
+      const brown = toon({ color: '#a8693c' }), face = toon({ color: '#f7d5b0' });
+      const mb = new THREE.Mesh(new THREE.SphereGeometry(2.5, 10, 8), brown);
+      mb.scale.set(1, 1.15, 0.9); mb.position.y = 2.6; mky.add(mb);
+      const mh = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), brown);
+      mh.position.y = 5.6; mky.add(mh);
+      const mf = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), face);
+      mf.position.set(0, 5.4, 1.1); mky.add(mf);
+      for (const sd of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 6), brown);
+        ear.position.set(sd * 2.1, 5.8, 0); mky.add(ear);
+      }
+      const mx = x + 46, mz = z - 18, my = H(mx, mz);
+      mky.position.set(mx, my, mz);
+      animated.push((t) => { mky.position.y = my + Math.abs(Math.sin(t * 4.2)) * 2.2; });
+      tagEgg(mky, 'monkey', '🐒 猴探井・八卦山小猴子', '🐒 Houtanjing Bagua Monkey');
+      group.add(mky);
       anchors.push({ L, pos: top, zoom: L.zoom });
+      continue;
+    }
+
+    // 13b. 國史館臺灣文獻館 (金黃宮殿式屋頂)
+    if (L.id === 'historica') {
+      const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
+      const top = inf ? inf.top : y + 16;
+      if (ob) {
+        const rf = templeRoof(ob.hx * 0.95, ob.hz * 0.95, '#f0b84a', '#d9534f');
+        rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; group.add(rf);
+      }
+      anchors.push({ L, pos: new THREE.Vector3(cx, top + 20, cz), zoom: L.zoom });
+      continue;
+    }
+
+    // 13c. 南投燈會主場・會展中心 (發光燈會彩虹拱門！)
+    if (L.id === 'expo') {
+      const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
+      const gy = inf ? inf.ground : y, top = inf ? inf.top : y + 14;
+      const g = new THREE.Group();
+      const glow = toon({ color: '#ff8a5b', emissive: '#ff6b35', emissiveIntensity: 0.45 });
+      night.push(glow);
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(16, 1.8, 8, 20, Math.PI), glow);
+      arch.position.set(cx, gy + 1.5, cz + 26); g.add(arch);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 10, 8), toon({ color: '#ffe066', emissive: '#ffcc00', emissiveIntensity: 0.6 }));
+      orb.position.set(cx, gy + 20, cz + 26); g.add(orb);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(cx, top + 16, cz), zoom: L.zoom });
+      continue;
+    }
+
+    // 13d. 139縣道・落羽松森林 (整片金黃橘紅落羽松林！)
+    if (L.id === 'cypress') {
+      const g = new THREE.Group();
+      const cols = ['#e67e22', '#d35400', '#f39c12', '#c0392b', '#e59866'];
+      const trunkM = toon({ color: '#7a5238' });
+      for (let r = -3; r <= 3; r++) for (let c = -3; c <= 3; c++) {
+        const tx = c * 9 + ((r * 7) % 5), tz = r * 9 + ((c * 5) % 4);
+        const h = 11 + ((Math.abs(r * 3 + c * 5)) % 6);
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 4, 5), trunkM);
+        tr.position.set(tx, 2, tz); g.add(tr);
+        const cn = new THREE.Mesh(new THREE.ConeGeometry(3.2, h, 7), toon({ color: cols[Math.abs(r + c) % cols.length] }));
+        cn.position.set(tx, 3.5 + h / 2, tz); g.add(cn);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 22, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 13e. 中興新村・老胡麵館 (超可愛大碗紅燒牛肉麵！)
+    if (L.id === 'laohu') {
+      const g = new THREE.Group();
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(5.0, 14, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), toon({ color: '#5c8ab5', side: THREE.DoubleSide }));
+      bowl.position.y = 12; g.add(bowl);
+      const soup = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.6, 14), toon({ color: '#8f4726' }));
+      soup.position.y = 12.1; g.add(soup);
+      for (const [bx, bz] of [[-1.5, 0.8], [1.4, -0.9], [0.2, 1.5], [-0.5, -1.6]]) {
+        const beef = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.0, 1.3), toon({ color: '#5e2c14' }));
+        beef.position.set(bx, 12.8, bz); g.add(beef);
+      }
+      const bok = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), toon({ color: '#58b85c' }));
+      bok.scale.set(1.2, 0.5, 1); bok.position.set(1.8, 12.9, 1.2); g.add(bok);
+      g.position.set(x, y + 6, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 25, z), zoom: L.zoom });
       continue;
     }
 
     // 14. 南投市場・友德意麵: cute giant steaming bowl of Nantou Yi-Mian!
     if (L.id === 'noodle') {
       const g = new THREE.Group();
-      // Market awning
       const awning = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 10), toon({ color: '#ff6b57' }));
       awning.position.set(0, 6.5, 0); g.add(awning);
-      // Giant cute noodle bowl on roof/plaza
       const bowl = new THREE.Mesh(new THREE.SphereGeometry(5.2, 14, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), toon({ color: '#fff8ec', side: THREE.DoubleSide }));
       bowl.position.y = 13.2; g.add(bowl);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(5.1, 0.45, 8, 18), toon({ color: '#e65545' }));
@@ -681,12 +846,10 @@ export function buildLandmarks(info) {
         const sc = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 6), toon({ color: '#58b85c' }));
         sc.position.set(gx, 15.1, gz); g.add(sc);
       }
-      // Chopsticks
       for (const sd of [-0.4, 0.4]) {
         const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 10, 6), toon({ color: '#d99a5b' }));
         ch.position.set(2.5, 16.5, sd); ch.rotation.z = -0.55; g.add(ch);
       }
-      // Rising steam
       const st = [];
       for (let k = 0; k < 3; k++) {
         const p = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), toon({ color: '#ffffff', transparent: true, opacity: 0.75 }));
@@ -727,14 +890,12 @@ export function buildLandmarks(info) {
       const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
       const top = inf ? inf.top : y + 8;
       const g = new THREE.Group();
-      // Giant ice-cream sandwich brick floating/mounted on Third Market roof
       const biscuit1 = new THREE.Mesh(new THREE.BoxGeometry(8, 1.2, 8), toon({ color: '#e8b86b' }));
       biscuit1.position.y = 2.0; g.add(biscuit1);
       const cream = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.6, 7.6), toon({ color: '#fff8e8' }));
       cream.position.y = 4.4; g.add(cream);
       const biscuit2 = new THREE.Mesh(new THREE.BoxGeometry(8, 1.2, 8), toon({ color: '#e8b86b' }));
       biscuit2.position.y = 6.8; g.add(biscuit2);
-      // Osmanthus plum juice cup beside it
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 1.6, 5.2, 10), toon({ color: '#9c4c3a' }));
       cup.position.set(7.5, 3.2, 0); g.add(cup);
       const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 4, 6), toon({ color: '#ff8db8' }));
@@ -749,16 +910,14 @@ export function buildLandmarks(info) {
     // 17. 微熱山丘・土鳳梨酥: red-brick Sanheyuan + giant Q-version pineapple + pineapple fields!
     if (L.id === 'sunnyhills') {
       const g = new THREE.Group();
-      // Cozy red-brick Sanheyuan pavilion
       const mainH = new THREE.Mesh(new THREE.BoxGeometry(22, 6, 10), toon({ color: '#c96548' }));
       mainH.position.set(0, 3, -6); g.add(mainH);
-      const mr = hipRoof(12, 6, 3.6, '#8f4232'); mr.position.set(0, 6, -6); g.add(mr);
+      const mr = hipRoof(12, 6, 3.6, '#b5563e'); mr.position.set(0, 6, -6); g.add(mr);
       for (const sx of [-11, 11]) {
         const wing = new THREE.Mesh(new THREE.BoxGeometry(7, 5, 16), toon({ color: '#d47457' }));
         wing.position.set(sx, 2.5, 4); g.add(wing);
-        const wr = hipRoof(4.2, 8.8, 2.6, '#8f4232'); wr.position.set(sx, 5, 4); g.add(wr);
+        const wr = hipRoof(4.2, 8.8, 2.6, '#b5563e'); wr.position.set(sx, 5, 4); g.add(wr);
       }
-      // Giant golden pineapple landmark!
       const pBody = new THREE.Mesh(new THREE.SphereGeometry(5.2, 12, 10), toon({ color: '#f7b93c' }));
       pBody.scale.set(1, 1.35, 1); pBody.position.set(0, 8.5, 7); g.add(pBody);
       for (let k = 0; k < 6; k++) {
@@ -768,7 +927,6 @@ export function buildLandmarks(info) {
         leaf.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4);
         g.add(leaf);
       }
-      // Surrounding cute pineapple field rows
       const pfMat = toon({ color: '#63b856' }), pyMat = toon({ color: '#f5c242' });
       for (let r = -2; r <= 2; r++) for (let c = 0; c < 4; c++) {
         const px = -26 - c * 7, pz = r * 7;
@@ -801,7 +959,7 @@ export function buildLandmarks(info) {
     }
   }
 
-  return { group, anchors, night, animated };
+  return { group, anchors, night, animated, eggs };
 }
 
 function skyBridge(cx, cz) {
