@@ -18,32 +18,47 @@
     }
 
     .hud-top {
-      position: fixed; top: 14px; left: 14px; z-index: 20;
+      position: fixed; top: 12px; left: 12px; z-index: 20;
       background: rgba(255, 250, 240, 0.93);
       border: 2.5px solid #6b5548;
       border-radius: 18px;
       padding: 10px 14px;
       box-shadow: 0 4px 0 rgba(107, 85, 72, 0.25);
       backdrop-filter: blur(6px);
-      max-width: min(370px, calc(100vw - 28px));
+      max-width: min(370px, calc(100vw - 24px));
     }
-    .hud-title { font-size: 16px; font-weight: 800; color: #4b382d; display: flex; align-items: center; gap: 6px; }
-    .hud-sub { font-size: 12px; color: #7a6456; margin-top: 3px; line-height: 1.4; }
-    #weather-badge {
-      display: inline-block; margin-top: 6px; padding: 3px 9px;
+    .hud-title { font-size: 15.5px; font-weight: 800; color: #4b382d; }
+    .hud-sub { font-size: 11.5px; color: #7a6456; margin-top: 3px; line-height: 1.4; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill-badge {
+      display: inline-block; padding: 3px 9px;
       background: #e9f6ff; border: 1.5px solid #8ec2e2; border-radius: 99px;
-      font-size: 12px; font-weight: 600; color: #34607d;
+      font-size: 11.5px; font-weight: 700; color: #34607d;
+    }
+    #stamp-badge { background: #fff3d6; border-color: #e2b15c; color: #7d4f16; }
+
+    /* Follow-cam floating bar */
+    #follow-bar {
+      display: none;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
+      align-items: center; gap: 8px;
+      background: rgba(255, 248, 224, 0.96);
+      border: 2.5px solid #6b5548; border-radius: 99px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 rgba(107, 85, 72, 0.28);
+      font-size: 13px; font-weight: 800; color: #4b382d;
+      white-space: nowrap;
     }
 
     /* Landmark story popup card */
     #info-card {
       display: none;
-      position: fixed; left: 14px; bottom: 106px; z-index: 25;
-      background: rgba(255, 252, 244, 0.96);
+      position: fixed; left: 12px; bottom: 106px; z-index: 25;
+      background: rgba(255, 252, 244, 0.97);
       border: 2.5px solid #6b5548;
       border-radius: 18px;
       padding: 12px 14px;
-      width: min(340px, calc(100vw - 28px));
+      width: min(350px, calc(100vw - 24px));
       box-shadow: 0 5px 0 rgba(107, 85, 72, 0.28);
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -52,16 +67,30 @@
       background: #f5e6d3; border: 1.5px solid #6b5548; border-radius: 99px;
       width: 24px; height: 24px; font-weight: 800; color: #4b382d; cursor: pointer;
     }
-    #card-desc { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #5f4b3e; }
+    #card-desc { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #5f4b3e; }
+    #fortune-box {
+      display: none; margin-top: 8px; padding: 8px 10px;
+      background: #fff1db; border: 1.5px dashed #d97a38; border-radius: 12px;
+      font-size: 12.5px; font-weight: 700; color: #8c3d15; line-height: 1.45;
+    }
+    #card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .card-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff; border: 2px solid #6b5548; border-radius: 99px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700; color: #4b382d;
+      text-decoration: none; cursor: pointer;
+    }
+    .card-btn:hover { background: #ffefc4; }
+    .card-btn-accent { background: #ffe0cc; border-color: #c45d3c; color: #8c2d12; }
 
-    /* Bottom bar: category tabs + landmark chips */
+    /* Bottom dock */
     .bottom-dock {
       position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 20;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
       pointer-events: none;
     }
     .cat-tabs {
-      display: flex; gap: 5px; pointer-events: auto;
+      display: flex; gap: 4px; pointer-events: auto;
       background: rgba(255, 250, 240, 0.92);
       border: 2px solid #6b5548; border-radius: 99px; padding: 3px;
       box-shadow: 0 3px 0 rgba(107, 85, 72, 0.2);
@@ -91,33 +120,35 @@
       white-space: nowrap;
     }
     .chip:hover { background: #fff0c8; transform: translateY(-2px); }
+    .chip.stamped::after { content: ' ✓'; color: #2e8b57; font-weight: 900; }
     .chip-overview { background: #dff4d8; border-color: #4f7d47; color: #2f5529; }
     .chip-zx { background: #e6f4ff; border-color: #4a7da3; color: #264d6b; }
     .chip-food { background: #ffe9e0; border-color: #b85c42; color: #7a2e1a; }
 
     .hud-controls {
-      position: fixed; top: 14px; right: 14px; z-index: 20;
+      position: fixed; top: 12px; right: 12px; z-index: 20;
       background: rgba(255, 250, 240, 0.93);
       border: 2.5px solid #6b5548;
       border-radius: 18px;
       padding: 10px 12px;
       box-shadow: 0 4px 0 rgba(107, 85, 72, 0.25);
       backdrop-filter: blur(6px);
-      display: flex; flex-direction: column; gap: 8px;
-      width: 224px;
+      display: flex; flex-direction: column; gap: 7px;
+      width: 238px;
     }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
     .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .btn {
       background: #fff; border: 2px solid #6b5548; border-radius: 10px;
-      padding: 5px 6px; font-size: 12px; font-weight: 700; color: #4b382d;
+      padding: 5px 6px; font-size: 11.5px; font-weight: 700; color: #4b382d;
       cursor: pointer; transition: background 0.12s;
     }
     .btn:hover { background: #ffefc4; }
+    .btn-active { background: #ffcf70; border-color: #b85c2b; }
     .time-label { font-size: 12px; font-weight: 700; color: #5b463a; }
     #time-text { font-variant-numeric: tabular-nums; font-weight: 800; color: #c45d3c; }
     #time-slider { width: 100%; accent-color: #f08a3c; cursor: pointer; }
-    .hint { font-size: 11px; color: #8c7668; text-align: center; }
+    .hint { font-size: 10.5px; color: #8c7668; text-align: center; }
 
     #labels { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     .pin {
@@ -144,26 +175,36 @@
     }
 
     @media (max-width: 640px) {
-      .hud-controls { width: 175px; padding: 8px; }
+      .hud-controls { width: 185px; padding: 8px; }
       .hud-sub { display: none; }
     }
   </style>
 </head>
 <body>
-  <div id="loading">🌳 正在載入南投市區＆中興新村真實地形與 19 座地標...</div>
+  <div id="loading">🌳 正在載入南投市區＆中興新村 3D 互動世界...</div>
   <div id="app"></div>
   <div id="labels"></div>
 
   <div class="hud-top">
-    <div class="hud-title">🏡 南投市區＆中興新村 3D 可愛地圖</div>
-    <div class="hud-sub">依 OpenStreetMap、Overture 建築與真實地形建置｜含中興新村、市區地景與必吃小吃</div>
-    <div id="weather-badge">☀️ 載入即時天氣中...</div>
+    <div id="hud-title" class="hud-title">🏡 南投市區＆中興新村 3D 可愛地圖</div>
+    <div id="hud-sub" class="hud-sub">真實地形建築｜139單車隊・體育場慢跑・燈會煙火・點車跟隨</div>
+    <div class="badges-row">
+      <span id="weather-badge" class="pill-badge">☀️ 載入天氣...</span>
+      <span id="stamp-badge" class="pill-badge">🎴 探索集章：0 / 19</span>
+    </div>
+  </div>
+
+  <div id="follow-bar">
+    <span id="follow-text"></span>
+    <button id="btn-follow-next" class="btn">換一台</button>
+    <button id="btn-follow-exit" class="btn">結束跟隨</button>
   </div>
 
   <div class="hud-controls">
     <div class="row">
-      <span class="time-label">🕒 時間</span>
+      <span id="time-label" class="time-label">🕒 時間</span>
       <span id="time-text">10:30</span>
+      <button id="btn-lang" class="btn" style="padding:2px 7px">🌐 EN</button>
     </div>
     <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="10.5" />
     <div class="presets">
@@ -173,10 +214,15 @@
       <button class="btn" data-preset="21">🌙 夜</button>
     </div>
     <div class="row">
-      <button id="btn-speed" class="btn" style="flex:1">⏩ 1x</button>
-      <button id="btn-labels" class="btn" style="flex:1">🏷️ 地標：開</button>
+      <button id="btn-festival" class="btn" style="flex:1">🎆 南投燈會</button>
+      <button id="btn-ride" class="btn" style="flex:1">🚌 搭車逛南投</button>
     </div>
-    <div class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放</div>
+    <div class="row">
+      <button id="btn-speed" class="btn" style="flex:0.8">⏩ 1x</button>
+      <button id="btn-labels" class="btn" style="flex:1.2">🏷️ 地標：開</button>
+      <button id="btn-postcard" class="btn" style="flex:1">📸 拍明信片</button>
+    </div>
+    <div id="hud-hint" class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨</div>
   </div>
 
   <div id="info-card">
@@ -185,6 +231,8 @@
       <button id="card-close" title="關閉">×</button>
     </div>
     <div id="card-desc"></div>
+    <div id="fortune-box"></div>
+    <div id="card-actions"></div>
   </div>
 
   <div class="bottom-dock">

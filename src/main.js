@@ -7,12 +7,13 @@ import {
 } from './build.js';
 import { LANDMARKS, prepareLandmarks, buildLandmarks } from './landmarks.js';
 import { buildAgents } from './agents.js';
+import { buildFestivalEffects } from './effects.js';
 
 // ---------------------------------------------------------------------------
 // Renderer, Scene, Orthographic Isometric Camera
 // ---------------------------------------------------------------------------
 const app = document.getElementById('app');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -38,7 +39,6 @@ function makeCamera() {
 }
 const camera = makeCamera();
 
-// Start centered on Nantou City core (配天宮 / 藍田書院 / 南投市公所 / 縣政府)
 const [cx0, cz0] = ll2xz(23.908, 120.687);
 const startTarget = new THREE.Vector3(cx0, H(cx0, cz0), cz0);
 camera.position.set(cx0 + 1800, startTarget.y + 1850, cz0 + 1800);
@@ -75,7 +75,7 @@ scene.add(sun);
 scene.add(sun.target);
 
 // ---------------------------------------------------------------------------
-// Build World from Real OSM + Overture + DEM Data
+// Build World
 // ---------------------------------------------------------------------------
 const { mesh: terrain, skirt } = buildTerrain();
 scene.add(terrain, skirt);
@@ -100,24 +100,145 @@ scene.add(clouds);
 const agents = buildAgents(graph);
 scene.add(agents.group);
 
+const festival = buildFestivalEffects();
+scene.add(festival.group);
+
 // ---------------------------------------------------------------------------
-// Landmark Badges, Category Filter Tabs & Story Card
+// Bilingual (ZH / EN) State & Stamp Collection (localStorage)
+// ---------------------------------------------------------------------------
+let lang = 'zh';
+const STAMP_KEY = 'nantou_3d_stamps_v1';
+const stamps = new Set(JSON.parse(localStorage.getItem(STAMP_KEY) || '[]'));
+
+const I18N = {
+  zh: {
+    title: '🏡 南投市區＆中興新村 3D 可愛地圖',
+    sub: '真實地形建築｜139單車隊・體育場慢跑・燈會煙火・點車跟隨',
+    time: '🕒 時間',
+    hint: '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨',
+    overview: '🗺️ 南投＋中興全景',
+    all: '全部 (19)', city: '🏛️ 南投市區', zx: '⛩️ 中興新村', scenic: '🌳 景觀工廠', food: '🍜 美食特產',
+    labelsOn: '🏷️ 地標：開', labelsOff: '🏷️ 地標：關',
+    festivalOn: '🎆 燈會：開', festivalOff: '🎆 南投燈會',
+    ride: '🚌 搭車逛南投', postcard: '📸 拍明信片',
+    gmaps: '📍 Google 地圖導航',
+    fortuneBtn: '🏮 求一支今日南投運勢籤',
+    fwBtn: '🎆 在貓羅溪放煙火！',
+    stampText: (n, tot) => n >= tot ? `🏆 已集滿全部 ${tot} 枚南投印章！` : `🎴 探索集章：${n} / ${tot}`,
+    followNames: { bus: '🚌 南投公車', cyclist139: '🚴 139 縣道公路車', zxbike: '🚲 中興新村單車', scooter: '🛵 南投市區機車', car: '🚗 市區小客車' },
+    following: (who) => `正在跟隨 ${who} 逛南投…`,
+    nextVeh: '換一台', stopFollow: '結束跟隨',
+  },
+  en: {
+    title: '🏡 Nantou & Zhongxing 3D Cute Map',
+    sub: 'Real OSM/DEM · Route 139 Cyclists · Runners · Lantern Festival',
+    time: '🕒 Time',
+    hint: 'Drag rotate · Right-drag pan · Scroll zoom · Click vehicle to follow',
+    overview: '🗺️ Full Overview',
+    all: 'All (19)', city: '🏛️ Downtown', zx: '⛩️ Zhongxing', scenic: '🌳 Scenic', food: '🍜 Local Food',
+    labelsOn: '🏷️ Pins: ON', labelsOff: '🏷️ Pins: OFF',
+    festivalOn: '🎆 Festival: ON', festivalOff: '🎆 Lantern Fest',
+    ride: '🚌 Ride & Follow', postcard: '📸 Postcard',
+    gmaps: '📍 Open in Google Maps',
+    fortuneBtn: '🏮 Draw a Nantou Fortune Slip',
+    fwBtn: '🎆 Launch Fireworks!',
+    stampText: (n, tot) => n >= tot ? `🏆 All ${tot} Nantou Stamps Collected!` : `🎴 Explorer Stamps: ${n} / ${tot}`,
+    followNames: { bus: '🚌 Nantou Bus', cyclist139: '🚴 Route 139 Cyclist', zxbike: '🚲 Zhongxing Bike', scooter: '🛵 City Scooter', car: '🚗 City Car' },
+    following: (who) => `Following ${who} around Nantou…`,
+    nextVeh: 'Next', stopFollow: 'Exit Follow',
+  },
+};
+
+const FORTUNES = [
+  { zh: '✨【大吉】今天超適合去南投市場吃碗友德意麵，再去中興新村荷花池散步吃冰磚！', en: '✨ [Great Luck] Perfect day for Youde Nantou Noodles and a Zhongxing lotus-pond stroll!' },
+  { zh: '🌸【上吉】八卦山微風徐徐，去微熱山丘喝杯熱茶配土鳳梨酥，好事自然來！', en: '🌸 [Good Luck] Enjoy warm tea & SunnyHills pineapple cake on Bagua Ridge!' },
+  { zh: '🥟【中吉】先來一份橋頭邊肉圓加辣，再逛逛藍田書院，思緒清晰靈感滿滿！', en: '🥟 [Lucky] Grab a Qiaotoubian Ba-Wan and visit Lantian Academy for fresh inspiration!' },
+  { zh: '🌉【吉】傍晚去猴探井天空之橋看夕陽，所有煩惱都會隨風散去！', en: '🌉 [Blessing] Catch the sunset at Houtanjing Sky Bridge — worries melt away!' },
+  { zh: '🍶【大吉】去南投酒廠聞聞酒香、再到稅務出張所找大白貓打卡，貴人運超旺！', en: '🍶 [Great Luck] Visit Nantou Winery & say hi to the giant white cat at the Tax Office!' },
+];
+
+const stampEl = document.getElementById('stamp-badge');
+function updateStampUI() {
+  stampEl.textContent = I18N[lang].stampText(stamps.size, LANDMARKS.length);
+}
+function collectStamp(id) {
+  if (!stamps.has(id)) {
+    stamps.add(id);
+    localStorage.setItem(STAMP_KEY, JSON.stringify([...stamps]));
+    updateStampUI();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Landmark Badges, Category Tabs & Interactive Story Card
 // ---------------------------------------------------------------------------
 const labelsEl = document.getElementById('labels');
 const chipsEl = document.getElementById('landmark-chips');
 const cardEl = document.getElementById('info-card');
 const cardTitle = document.getElementById('card-title');
 const cardDesc = document.getElementById('card-desc');
+const cardActions = document.getElementById('card-actions');
+const fortuneBox = document.getElementById('fortune-box');
 document.getElementById('card-close').addEventListener('click', () => { cardEl.style.display = 'none'; });
 
 let showLabels = true;
 let activeCat = 'all';
+let selectedAnchor = null;
+
+function renderCard(anchor) {
+  selectedAnchor = anchor;
+  const L = anchor.L;
+  const t = I18N[lang];
+  cardTitle.textContent = `${L.emoji} ${lang === 'zh' ? L.name : L.en}`;
+  cardDesc.textContent = lang === 'zh' ? L.desc : L.descEn;
+  fortuneBox.style.display = 'none';
+  cardActions.innerHTML = '';
+
+  // Special Easter-egg buttons per landmark
+  if (L.id === 'temple') {
+    const fb = document.createElement('button');
+    fb.className = 'card-btn card-btn-accent';
+    fb.textContent = t.fortuneBtn;
+    fb.addEventListener('click', () => {
+      const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      fortuneBox.textContent = lang === 'zh' ? f.zh : f.en;
+      fortuneBox.style.display = 'block';
+    });
+    cardActions.appendChild(fb);
+  }
+  if (L.id === 'river') {
+    const fw = document.createElement('button');
+    fw.className = 'card-btn card-btn-accent';
+    fw.textContent = t.fwBtn;
+    fw.addEventListener('click', () => {
+      if (hour < 18.5 && hour > 6) applyTime(20.5);
+      festival.triggerBurst(anchor.pos.x, anchor.pos.z);
+      setTimeout(() => festival.triggerBurst(anchor.pos.x + 60, anchor.pos.z - 50), 350);
+    });
+    cardActions.appendChild(fw);
+  }
+
+  // Google Maps Navigation link
+  if (L.lat && L.lon) {
+    const a = document.createElement('a');
+    a.className = 'card-btn';
+    a.href = `https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lon}`;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = t.gmaps;
+    cardActions.appendChild(a);
+  }
+  cardEl.style.display = 'block';
+}
 
 function selectLandmark(anchor) {
+  stopFollow();
+  collectStamp(anchor.L.id);
   flyTo(anchor.pos, anchor.zoom || 5);
-  cardTitle.textContent = `${anchor.L.emoji} ${anchor.L.name}`;
-  cardDesc.textContent = anchor.L.desc || '';
-  cardEl.style.display = 'block';
+  renderCard(anchor);
+  // mark collected chip
+  const item = chipItems.find((c) => c.id === anchor.L.id);
+  if (item) item.chip.classList.add('stamped');
 }
 
 const badgeMap = new Map();
@@ -126,31 +247,27 @@ const chipItems = [];
 for (const a of landmarks.anchors) {
   const el = document.createElement('button');
   el.className = `pin pin-${a.L.cat || 'city'}`;
-  el.innerHTML = `<span>${a.L.emoji}</span><span>${a.L.name}</span>`;
   el.addEventListener('click', () => selectLandmark(a));
   labelsEl.appendChild(el);
   badgeMap.set(a.L.id, { el, anchor: a });
 
   const chip = document.createElement('button');
-  chip.className = `chip chip-${a.L.cat || 'city'}`;
-  chip.textContent = `${a.L.emoji} ${a.L.name}`;
+  chip.className = `chip chip-${a.L.cat || 'city'}` + (stamps.has(a.L.id) ? ' stamped' : '');
   chip.addEventListener('click', () => selectLandmark(a));
   chipsEl.appendChild(chip);
-  chipItems.push({ chip, cat: a.L.cat || 'city' });
+  chipItems.push({ id: a.L.id, chip, cat: a.L.cat || 'city', L: a.L });
 }
 
-// Overview chip
 const overviewChip = document.createElement('button');
 overviewChip.className = 'chip chip-overview';
-overviewChip.textContent = '🗺️ 南投＋中興全景';
 overviewChip.addEventListener('click', () => {
+  stopFollow();
   cardEl.style.display = 'none';
   const center = new THREE.Vector3((X0 + X1) / 2, H((X0 + X1) / 2, (Z0 + Z1) / 2), (Z0 + Z1) / 2);
   flyTo(center, 0.44);
 });
 chipsEl.prepend(overviewChip);
 
-// Category tabs
 document.querySelectorAll('[data-cat]').forEach((tab) => {
   tab.addEventListener('click', () => {
     activeCat = tab.dataset.cat;
@@ -159,33 +276,85 @@ document.querySelectorAll('[data-cat]').forEach((tab) => {
       item.chip.style.display = (activeCat === 'all' || item.cat === activeCat) ? '' : 'none';
     }
     if (activeCat === 'zx') {
+      stopFollow();
       const [x, z] = ll2xz(23.952, 120.688);
       flyTo(new THREE.Vector3(x, H(x, z), z), 1.6);
     } else if (activeCat === 'city') {
+      stopFollow();
       const [x, z] = ll2xz(23.908, 120.686);
       flyTo(new THREE.Vector3(x, H(x, z), z), 1.8);
     }
   });
 });
 
-// Smooth camera fly-to
+// ---------------------------------------------------------------------------
+// Follow Vehicle / Bus / 139 Cyclist Mode + Click-to-Follow Raycaster
+// ---------------------------------------------------------------------------
+const followBar = document.getElementById('follow-bar');
+const followText = document.getElementById('follow-text');
+const FOLLOW_ORDER = ['bus', 'cyclist139', 'zxbike', 'scooter'];
+let followState = null; // { type, index }
+let rideCycle = 0;
+
+function startFollow(type, index = 0) {
+  const a = agents.getAgent(type, index);
+  if (!a) return;
+  fly = null;
+  cardEl.style.display = 'none';
+  followState = { type, index };
+  const t = I18N[lang];
+  followText.textContent = t.following(t.followNames[type] || type);
+  followBar.style.display = 'flex';
+  camera.zoom = Math.max(camera.zoom, 6.2);
+  camera.updateProjectionMatrix();
+}
+function stopFollow() {
+  followState = null;
+  followBar.style.display = 'none';
+}
+
+document.getElementById('btn-ride').addEventListener('click', () => {
+  const type = FOLLOW_ORDER[rideCycle % FOLLOW_ORDER.length];
+  rideCycle++;
+  startFollow(type, Math.floor(Math.random() * 10));
+});
+document.getElementById('btn-follow-next').addEventListener('click', () => {
+  const type = FOLLOW_ORDER[rideCycle % FOLLOW_ORDER.length];
+  rideCycle++;
+  startFollow(type, Math.floor(Math.random() * 10));
+});
+document.getElementById('btn-follow-exit').addEventListener('click', stopFollow);
+
+// Click on any moving vehicle on the map to follow it!
+const raycaster = new THREE.Raycaster();
+const ptrDown = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', (e) => { ptrDown.x = e.clientX; ptrDown.y = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.hypot(e.clientX - ptrDown.x, e.clientY - ptrDown.y) > 6) return;
+  const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(agents.clickable, false);
+  if (hits.length && hits[0].instanceId !== undefined) {
+    startFollow(hits[0].object.userData.agentType, hits[0].instanceId);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Camera Fly-to
+// ---------------------------------------------------------------------------
 let fly = null;
 function flyTo(targetPos, zoom = 4) {
   const offset = camera.position.clone().sub(controls.target);
   fly = {
-    t: 0,
-    dur: 0.9,
-    fromT: controls.target.clone(),
-    toT: targetPos.clone(),
-    fromP: camera.position.clone(),
-    toP: targetPos.clone().add(offset),
-    fromZ: camera.zoom,
-    toZ: zoom,
+    t: 0, dur: 0.9,
+    fromT: controls.target.clone(), toT: targetPos.clone(),
+    fromP: camera.position.clone(), toP: targetPos.clone().add(offset),
+    fromZ: camera.zoom, toZ: zoom,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Time-of-day & Weather
+// Time-of-day, Lantern Festival Mode & Postcard Export
 // ---------------------------------------------------------------------------
 let hour = 10.5;
 let simSpeed = 1;
@@ -253,16 +422,96 @@ let spIdx = 0;
 speedBtn.addEventListener('click', () => {
   spIdx = (spIdx + 1) % SPEEDS.length;
   simSpeed = SPEEDS[spIdx];
-  speedBtn.textContent = simSpeed === 0 ? '⏸ 暫停' : `⏩ ${simSpeed}x`;
+  speedBtn.textContent = simSpeed === 0 ? '⏸' : `⏩ ${simSpeed}x`;
 });
 
 const labelBtn = document.getElementById('btn-labels');
 labelBtn.addEventListener('click', () => {
   showLabels = !showLabels;
   labelsEl.style.display = showLabels ? 'block' : 'none';
-  labelBtn.textContent = showLabels ? '🏷️ 地標：開' : '🏷️ 地標：關';
+  labelBtn.textContent = showLabels ? I18N[lang].labelsOn : I18N[lang].labelsOff;
 });
 
+const festBtn = document.getElementById('btn-festival');
+festBtn.addEventListener('click', () => {
+  const next = !festival.active;
+  festival.setFestival(next);
+  festBtn.classList.toggle('btn-active', next);
+  festBtn.textContent = next ? I18N[lang].festivalOn : I18N[lang].festivalOff;
+  if (next) {
+    stopFollow();
+    applyTime(20.5);
+    const [rx, rz] = ll2xz(23.9102, 120.6952);
+    flyTo(new THREE.Vector3(rx, H(rx, rz) + 40, rz), 2.4);
+  }
+});
+
+// Postcard snapshot export
+document.getElementById('btn-postcard').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const src = renderer.domElement;
+  const pad = 28, bot = 66;
+  const cv = document.createElement('canvas');
+  cv.width = src.width + pad * 2;
+  cv.height = src.height + pad + bot;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff9ee';
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = '#6b5548';
+  g.lineWidth = 6;
+  g.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+  g.drawImage(src, pad, pad);
+  g.fillStyle = '#4b382d';
+  g.font = 'bold 26px "Noto Sans TC", sans-serif';
+  g.fillText('🏡 南投散步中 · Nantou 3D Cute City', pad + 6, cv.height - 24);
+  g.font = 'bold 18px "Noto Sans TC", sans-serif';
+  g.fillStyle = '#c45d3c';
+  const stampStr = `🎴 ${stamps.size}/${LANDMARKS.length} STAMPS`;
+  g.fillText(stampStr, cv.width - pad - g.measureText(stampStr).width - 6, cv.height - 26);
+  const link = document.createElement('a');
+  link.download = 'nantou-3d-postcard.png';
+  link.href = cv.toDataURL('image/png');
+  link.click();
+});
+
+// Bilingual toggle
+function applyLang() {
+  const t = I18N[lang];
+  document.getElementById('hud-title').textContent = t.title;
+  document.getElementById('hud-sub').textContent = t.sub;
+  document.getElementById('time-label').textContent = t.time;
+  document.getElementById('hud-hint').textContent = t.hint;
+  overviewChip.textContent = t.overview;
+  document.querySelector('[data-cat="all"]').textContent = t.all;
+  document.querySelector('[data-cat="city"]').textContent = t.city;
+  document.querySelector('[data-cat="zx"]').textContent = t.zx;
+  document.querySelector('[data-cat="scenic"]').textContent = t.scenic;
+  document.querySelector('[data-cat="food"]').textContent = t.food;
+  labelBtn.textContent = showLabels ? t.labelsOn : t.labelsOff;
+  festBtn.textContent = festival.active ? t.festivalOn : t.festivalOff;
+  document.getElementById('btn-ride').textContent = t.ride;
+  document.getElementById('btn-postcard').textContent = t.postcard;
+  document.getElementById('btn-follow-next').textContent = t.nextVeh;
+  document.getElementById('btn-follow-exit').textContent = t.stopFollow;
+  document.getElementById('btn-lang').textContent = lang === 'zh' ? '🌐 EN' : '🌐 中文';
+  updateStampUI();
+  for (const item of chipItems) {
+    item.chip.textContent = `${item.L.emoji} ${lang === 'zh' ? item.L.name : item.L.en}`;
+  }
+  for (const { el, anchor } of badgeMap.values()) {
+    el.innerHTML = `<span>${anchor.L.emoji}</span><span>${lang === 'zh' ? anchor.L.name : anchor.L.en}</span>`;
+  }
+  if (followState) followText.textContent = t.following(t.followNames[followState.type] || followState.type);
+  if (selectedAnchor && cardEl.style.display === 'block') renderCard(selectedAnchor);
+}
+
+document.getElementById('btn-lang').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  applyLang();
+});
+applyLang();
+
+// Live weather
 const weatherEl = document.getElementById('weather-badge');
 fetch('https://api.open-meteo.com/v1/forecast?latitude=23.907&longitude=120.685&current=temperature_2m,wind_speed_10m,weather_code&timezone=Asia%2FTaipei')
   .then((r) => r.json())
@@ -272,11 +521,9 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=23.907&longitude=120.685&
     const w = cur.wind_speed_10m ?? 6;
     uniforms.uWind.value = Math.min(1.4, Math.max(0.2, w / 16));
     const icon = cur.weather_code >= 51 ? '🌧️' : cur.weather_code >= 2 ? '⛅' : '☀️';
-    weatherEl.textContent = `${icon} 南投即時 ${Math.round(cur.temperature_2m)}°C · 風速 ${Math.round(w)} km/h`;
+    weatherEl.textContent = `${icon} ${Math.round(cur.temperature_2m)}°C · ${Math.round(w)} km/h`;
   })
-  .catch(() => {
-    weatherEl.textContent = '☀️ 南投市區 · 微風';
-  });
+  .catch(() => { weatherEl.textContent = '☀️ 22°C · 微風'; });
 
 applyTime(10.5);
 
@@ -304,6 +551,22 @@ function animate() {
     if (k >= 1) fly = null;
   }
 
+  if (simSpeed > 0) {
+    for (const fn of landmarks.animated) fn(uniforms.uTime.value);
+    agents.update(dt, uniforms.uTime.value);
+    festival.update(rawDt, uniforms.uTime.value);
+  }
+
+  // Smooth chase follow-cam
+  if (followState) {
+    const ag = agents.getAgent(followState.type, followState.index);
+    if (ag) {
+      const delta = ag.pos.clone().sub(controls.target).multiplyScalar(0.12);
+      controls.target.add(delta);
+      camera.position.add(delta);
+    }
+  }
+
   controls.update();
 
   if (controls.target.distanceToSquared(lastShadowTarget) > 250 * 250) {
@@ -316,12 +579,6 @@ function animate() {
   for (const c of clouds.children) {
     c.position.x += dt * windSpeed * c.userData.speed;
     if (c.position.x > X1 + 600) c.position.x = X0 - 600;
-  }
-
-  // Animated landmark details (fountains, flags, steam, chimney smoke, mochi)
-  if (simSpeed > 0) {
-    for (const fn of landmarks.animated) fn(uniforms.uTime.value);
-    agents.update(dt, uniforms.uTime.value);
   }
 
   renderer.render(scene, camera);
