@@ -239,6 +239,62 @@ function makePalmTree(x, y, z, h = 14) {
   return g;
 }
 
+const _outlineMat = new THREE.LineBasicMaterial({ color: '#4a3529', transparent: true, opacity: 0.78 });
+function addAnimeOutline(root, threshold = 28) {
+  const toAdd = [];
+  root.traverse((c) => {
+    if (c.isMesh && c.geometry && !c.userData.noOutline) {
+      toAdd.push(c);
+    }
+  });
+  for (const m of toAdd) {
+    const edges = new THREE.EdgesGeometry(m.geometry, threshold);
+    const line = new THREE.LineSegments(edges, _outlineMat);
+    m.add(line);
+  }
+}
+
+function makePlaque(text, bg = '#3a2216', fg = '#ffe082', border = '#d4a64a', w = 9.5, h = 2.8) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 76;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 76);
+  ctx.strokeStyle = border; ctx.lineWidth = 6; ctx.strokeRect(5, 5, 246, 66);
+  ctx.fillStyle = fg;
+  ctx.font = '900 34px "Noto Serif TC", "Noto Sans TC", serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 40);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sideMat = toon({ color: bg });
+  const faceMat = new THREE.MeshBasicMaterial({ map: tex });
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, 0.45),
+    [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
+  );
+  mesh.userData.noOutline = true;
+  return mesh;
+}
+
+// True 400m athletics stadium (capsule/oval) 2D shape in XY (later rotated to XZ)
+function makeStadiumShape(halfStraight, radius, segs = 28) {
+  const s = new THREE.Shape();
+  s.absarc(0, halfStraight, radius, 0, Math.PI, false);
+  s.absarc(0, -halfStraight, radius, Math.PI, Math.PI * 2, false);
+  s.closePath();
+  return s;
+}
+
+export function stadiumBaseY(cx, cz) {
+  let maxY = H(cx, cz);
+  for (let dx = -58; dx <= 58; dx += 29) {
+    for (let dz = -85; dz <= 85; dz += 28) {
+      maxY = Math.max(maxY, H(cx + dx, cz + dz));
+    }
+  }
+  return maxY + 0.9;
+}
+
 export function prepareLandmarks() {
   const overrides = new Map();
   for (const L of LANDMARKS) {
@@ -248,6 +304,13 @@ export function prepareLandmarks() {
         bld.forEach((b, i) => {
           const [cx, cz] = centroid(b[0]);
           if (Math.hypot(cx - x, cz - z) < 160) overrides.set(i, { wall: '#d07a55', roof: '#9a4f3c', noTank: true });
+        });
+      }
+      if (L.id === 'stadium') {
+        const [x, z] = ll2xz(L.lat, L.lon);
+        bld.forEach((b, i) => {
+          const [cx, cz] = centroid(b[0]);
+          if (Math.hypot(cx - x, cz - z) < 92) overrides.set(i, { skip: true });
         });
       }
       continue;
@@ -421,6 +484,10 @@ export function buildLandmarks(info) {
       if (ob) {
         const rf = hipRoof(ob.hx * 1.06, ob.hz * 1.06, 4.0, '#8ea7bf');
         rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; g.add(rf);
+        const sign = makePlaque('南投稅務出張所', '#fff8ec', '#4a3222', '#8ea7bf', 10.5, 2.4);
+        sign.position.set(cx, top + 0.6, cz + ob.hz + 0.5);
+        sign.rotation.y = -ob.ang;
+        g.add(sign);
       }
       // Hidden Easter egg #1: Cute giant white cat mascot (蘿西大白貓)
       const cat = new THREE.Group();
@@ -441,6 +508,7 @@ export function buildLandmarks(info) {
       animated.push((t) => { cat.rotation.y = Math.sin(t * 2.2) * 0.25; });
       tagEgg(cat, 'cat', '🐱 稅務出張所・大白貓蘿西', '🐱 Tax Office Giant White Cat');
       g.add(cat);
+      addAnimeOutline(g);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(cx, top + 12, cz), zoom: L.zoom });
       continue;
@@ -472,6 +540,8 @@ export function buildLandmarks(info) {
         }
         const beam = new THREE.Mesh(new THREE.BoxGeometry(12.5, 1.4, 1.6), toon({ color: '#f4a23c' }));
         beam.position.y = 7.4; gate.add(beam);
+        const plaque = makePlaque('配天宮', '#8c1d18', '#ffe082', '#f4c553', 6.4, 2.2);
+        plaque.position.set(0, 7.4, 0.95); gate.add(plaque);
         const gr = hipRoof(7.2, 1.6, 2.2, '#e85b4a');
         gr.position.y = 8.1; gate.add(gr);
         gate.position.set(cx + fx * (ob.hz + 8), gy, cz + fz * (ob.hz + 8));
@@ -479,6 +549,7 @@ export function buildLandmarks(info) {
         const burner = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.2, 2.2, 10), toon({ color: '#e6b84c' }));
         burner.position.set(cx + fx * (ob.hz + 4), gy + 1.1, cz + fz * (ob.hz + 4)); g.add(burner);
       }
+      addAnimeOutline(g);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(cx, top + 18, cz), zoom: L.zoom });
       continue;
@@ -555,6 +626,13 @@ export function buildLandmarks(info) {
         cn.position.set(tx, 6.0, tz); g.add(cn);
       }
 
+      // Calligraphic plaque on Front Gatehouse & Main Hall
+      const pFront = makePlaque('藍田書院', '#2c1e16', '#ffe082', '#d4a64a', 7.2, 2.2);
+      pFront.position.set(0, 6.2, 21.8); g.add(pFront);
+      const pMain = makePlaque('文昌祠', '#2c1e16', '#ffe082', '#d4a64a', 6.4, 2.0);
+      pMain.position.set(0, 8.2, -10.8); g.add(pMain);
+
+      addAnimeOutline(g);
       g.position.set(cx, gy, cz);
       if (ob) g.rotation.y = -ob.ang;
       group.add(g);
@@ -571,11 +649,14 @@ export function buildLandmarks(info) {
       trim.position.y = 7.4; g.add(trim);
       const rf = hipRoof(9.2, 6.6, 3.8, '#8fa6bd');
       rf.position.y = 8.0; g.add(rf);
+      const sign = makePlaque('聚芳館', '#fff8ec', '#7a2b1c', '#d46a4e', 6.4, 2.1);
+      sign.position.set(0, 6.2, 5.9); g.add(sign);
       // Park fountain in front
       const fb = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 5.0, 1.2, 14), toon({ color: '#f5efe2' }));
       fb.position.set(0, 0.6, 11); g.add(fb);
       const fw = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 1.3, 14), toon({ color: '#78ccf2' }));
       fw.position.set(0, 0.65, 11); g.add(fw);
+      addAnimeOutline(g);
       g.position.set(x, y, z);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(x, y + 16, z), zoom: L.zoom });
@@ -677,33 +758,79 @@ export function buildLandmarks(info) {
       continue;
     }
 
-    // 6. 南投縣體育場: red running track + green field + grandstand canopy + 4 floodlight towers
+    // 6. 南投縣體育場: leveled true-oval 400m red running track + striped green pitch + west grandstand + 4 floodlight towers
     if (L.id === 'stadium') {
       const g = new THREE.Group();
-      // Oval red track & green pitch
-      const track = new THREE.Mesh(new THREE.CylinderGeometry(58, 58, 0.7, 32), toon({ color: '#df6f53' }));
-      track.scale.set(1.25, 1, 0.78); track.position.y = 0.45; g.add(track);
-      const lane = new THREE.Mesh(new THREE.RingGeometry(43, 55, 32), toon({ color: '#fff3e0', side: THREE.DoubleSide }));
-      lane.rotation.x = -Math.PI / 2; lane.scale.set(1.25, 0.78, 1); lane.position.y = 0.85;
-      const pitch = new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 0.8, 28), toon({ color: '#6ec468' }));
-      pitch.scale.set(1.25, 1, 0.78); pitch.position.y = 0.5; g.add(pitch);
-      // Curved grandstand roof on west side
-      const stand = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 74), toon({ color: '#f2ece0' }));
-      stand.position.set(-72, 6, 0); g.add(stand);
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(22, 1.6, 78), toon({ color: '#5c9cd4' }));
-      canopy.position.set(-68, 13.5, 0); canopy.rotation.z = -0.15; g.add(canopy);
-      // 4 tall floodlight towers
-      const lampMat = toon({ color: '#fffbe6', emissive: '#fff1a8', emissiveIntensity: 0.2 });
-      night.push(lampMat);
-      for (const [tx, tz] of [[-55, -42], [-55, 42], [55, -42], [55, 42]]) {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.0, 26, 6), toon({ color: '#cfd6de' }));
-        pole.position.set(tx, 13, tz); g.add(pole);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 2), lampMat);
-        head.position.set(tx, 26.5, tz); head.lookAt(0, 0, 0); g.add(head);
+      const baseY = stadiumBaseY(x, z);
+
+      // Helper to extrude a flat-topped true oval (two straightaways + two semicircles)
+      const extrudeOval = (hs, rad, depth, yTop, mat, noOut = false) => {
+        const geo = new THREE.ExtrudeGeometry(makeStadiumShape(hs, rad, 28), { depth, bevelEnabled: false, curveSegments: 28 });
+        geo.rotateX(Math.PI / 2); // XY -> XZ, extrudes downward from y=0 to y=-depth
+        const m = new THREE.Mesh(geo, mat);
+        m.position.y = yTop;
+        if (noOut) m.userData.noOutline = true;
+        return m;
+      };
+
+      // Concrete retaining plinth extending 10m down so uphill never clips & downhill never floats
+      g.add(extrudeOval(42, 56, 10.5, 0, toon({ color: '#e6dfd1' })));
+      // Terracotta-red 400m running track (true stadium capsule oval!)
+      g.add(extrudeOval(36, 48, 0.7, 0.55, toon({ color: '#df684c' }), true));
+
+      // Crisp white lane markings (3 concentric oval lines)
+      const lineMat = new THREE.LineBasicMaterial({ color: '#fff8ec' });
+      for (const lr of [35.5, 40.5, 45.5]) {
+        const pts2 = makeStadiumShape(36, lr, 36).getPoints(72);
+        const pts3 = pts2.map((p) => new THREE.Vector3(p.x, 0.64, p.y));
+        pts3.push(pts3[0].clone());
+        const lgeo = new THREE.BufferGeometry().setFromPoints(pts3);
+        g.add(new THREE.Line(lgeo, lineMat));
       }
-      g.position.set(x, y, z);
+
+      // Lush green grass infield + white soccer pitch lines
+      g.add(extrudeOval(34, 32, 0.75, 0.62, toon({ color: '#67c260' }), true));
+      // Mow stripes on grass infield
+      const stripeMat = toon({ color: '#79cf6e' });
+      for (let sz = -42; sz <= 42; sz += 14) {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(46, 0.08, 6.5), stripeMat);
+        st.position.set(0, 0.66, sz);
+        st.userData.noOutline = true;
+        g.add(st);
+      }
+      // Halfway line & center circle
+      const midLine = new THREE.Mesh(new THREE.BoxGeometry(52, 0.1, 0.6), toon({ color: '#ffffff' }));
+      midLine.position.y = 0.7; midLine.userData.noOutline = true; g.add(midLine);
+      const cRing = new THREE.Mesh(new THREE.RingGeometry(8.2, 9.0, 28), toon({ color: '#ffffff', side: THREE.DoubleSide }));
+      cRing.rotation.x = -Math.PI / 2; cRing.position.y = 0.72; cRing.userData.noOutline = true; g.add(cRing);
+
+      // Tiered cream western grandstand + blue wave canopy + calligraphic plaque
+      const standBase = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 86), toon({ color: '#f4eee2' }));
+      standBase.position.set(-60, 4.5, 0); standBase.castShadow = true; g.add(standBase);
+      for (let tier = 0; tier < 3; tier++) {
+        const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 82), toon({ color: tier % 2 ? '#e6decb' : '#fff8eb' }));
+        step.position.set(-51 - tier * 3.0, 1.5 + tier * 2.2, 0); g.add(step);
+      }
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(22, 1.6, 90), toon({ color: '#4e95d4' }));
+      canopy.position.set(-56, 12.2, 0); canopy.rotation.z = -0.14; g.add(canopy);
+      const stPlaque = makePlaque('南投縣體育場', '#2e5c8a', '#ffffff', '#ffcf70', 15, 3.2);
+      stPlaque.position.set(-45, 13.8, 0); stPlaque.rotation.y = Math.PI / 2; g.add(stPlaque);
+
+      // 4 tall floodlight towers at stadium corners
+      const lampMat = toon({ color: '#fffbe6', emissive: '#fff1a8', emissiveIntensity: 0.22 });
+      night.push(lampMat);
+      for (const [tx, tz] of [[-52, -56], [-52, 56], [52, -56], [52, 56]]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.0, 28, 6), toon({ color: '#cfd6de' }));
+        pole.position.set(tx, 14, tz); g.add(pole);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.2, 2.0), lampMat);
+        head.position.set(tx, 28.5, tz); head.lookAt(0, 0, 0); g.add(head);
+      }
+
+      addAnimeOutline(g);
+      g.position.set(x, baseY, z);
+      g.rotation.y = 0.275; // Real NNW–SSE orientation (~15.8°) matching 南崗一路
       group.add(g);
-      anchors.push({ L, pos: new THREE.Vector3(x, y + 32, z), zoom: L.zoom });
+      anchors.push({ L, pos: new THREE.Vector3(x, baseY + 34, z), zoom: L.zoom });
       continue;
     }
 
@@ -809,6 +936,9 @@ export function buildLandmarks(info) {
         col.position.set(Math.cos(a) * 6.8, 3.5, Math.sin(a) * 6.8); port.add(col);
       }
       port.position.set(cx - 12, gy, cz); g.add(port);
+      const hallPlaque = makePlaque('中興會堂', '#ffffff', '#3a4a5e', '#b5c4d6', 8.2, 2.2);
+      hallPlaque.position.set(cx - 12, gy + 9.2, cz + 8.6); g.add(hallPlaque);
+      addAnimeOutline(g);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(cx, top + 14, cz), zoom: L.zoom });
       continue;

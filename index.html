@@ -199,9 +199,51 @@
       border-color: #6b5548 transparent transparent transparent;
     }
 
+    .dock-top-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+      pointer-events: auto; max-width: 100%;
+    }
+    #search-box {
+      background: rgba(255, 252, 244, 0.95);
+      border: 2px solid #6b5548; border-radius: 99px;
+      padding: 5px 12px; font-size: 12px; font-weight: 700; color: #4b382d;
+      width: 185px; outline: none;
+      box-shadow: 0 3px 0 rgba(107, 85, 72, 0.2);
+    }
+    #search-box:focus { border-color: #d97a38; background: #fffdf5; }
+
+    .ctrl-body { display: flex; flex-direction: column; gap: 7px; }
+    .hud-controls.collapsed { width: auto; padding: 7px 11px; }
+    .hud-controls.collapsed .ctrl-body { display: none; }
+
+    #minimap-wrap {
+      position: fixed; right: 12px; bottom: 104px; z-index: 22;
+      background: rgba(255, 250, 240, 0.94);
+      border: 2.5px solid #6b5548; border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 4px 0 rgba(107, 85, 72, 0.26);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    #minimap-head {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 800; color: #5b463a; padding: 0 3px;
+    }
+    #btn-minimap {
+      background: transparent; border: none; font-size: 12px; cursor: pointer;
+      color: #6b5548; font-weight: 800; padding: 0 2px;
+    }
+    #minimap {
+      display: block; width: 146px; height: 146px;
+      border-radius: 10px; border: 1.5px solid #bfa795; cursor: crosshair;
+    }
+    #minimap-wrap.mini-closed #minimap { display: none; }
+
     @media (max-width: 640px) {
-      .hud-controls { width: 185px; padding: 8px; }
+      .hud-controls { width: 205px; padding: 8px; }
       .hud-sub { display: none; }
+      #search-box { width: 145px; font-size: 11.5px; }
+      #minimap { width: 112px; height: 112px; }
+      #minimap-wrap { bottom: 108px; right: 8px; }
     }
   </style>
 </head>
@@ -235,42 +277,53 @@
     <button id="btn-tour-stop" class="btn">停止導覽</button>
   </div>
 
-  <div class="hud-controls">
+  <div id="hud-controls" class="hud-controls">
     <div class="row">
-      <span id="time-label" class="time-label">🕒 時間</span>
+      <button id="btn-toggle-hud" class="btn" style="padding:2px 8px">⚙️ 收合</button>
+      <span id="time-label" class="time-label">🕒</span>
       <span id="time-text">10:30</span>
       <button id="btn-lang" class="btn" style="padding:2px 7px">🌐 EN</button>
     </div>
-    <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="10.5" />
-    <div class="presets">
-      <button class="btn" data-preset="6.5">🌅 晨</button>
-      <button class="btn" data-preset="11">☀️ 晝</button>
-      <button class="btn" data-preset="17.8">🌇 夕</button>
-      <button class="btn" data-preset="21">🌙 夜</button>
+    <div class="ctrl-body">
+      <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="10.5" />
+      <div class="presets">
+        <button class="btn" data-preset="6.5">🌅 晨</button>
+        <button class="btn" data-preset="11">☀️ 晝</button>
+        <button class="btn" data-preset="17.8">🌇 夕</button>
+        <button class="btn" data-preset="21">🌙 夜</button>
+      </div>
+      <div class="row">
+        <button id="btn-tour" class="btn" style="flex:1">🎬 自動導覽</button>
+        <button id="btn-share" class="btn" style="flex:1">🔗 分享視角</button>
+      </div>
+      <div class="row">
+        <button id="btn-festival" class="btn" style="flex:1">🎆 南投燈會</button>
+        <button id="btn-season" class="btn" style="flex:1">☀️ 晴朗</button>
+      </div>
+      <div class="row">
+        <button id="btn-ride" class="btn" style="flex:1">🚌 搭車逛南投</button>
+        <button id="btn-walk" class="btn" style="flex:1">🚶 自由散步</button>
+      </div>
+      <div class="row">
+        <button id="btn-sprite" class="btn" style="flex:1">🎨 2D插畫</button>
+        <button id="btn-bgm" class="btn" style="flex:1.15">🎵 音樂：關</button>
+        <button id="btn-sound" class="btn" style="flex:0.8">🔊 音效</button>
+      </div>
+      <div class="row">
+        <button id="btn-speed" class="btn" style="flex:0.7">⏩ 1x</button>
+        <button id="btn-labels" class="btn" style="flex:1.2">🏷️ 地標：開</button>
+        <button id="btn-postcard" class="btn" style="flex:1">📸 明信片</button>
+      </div>
+      <div id="hud-hint" class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物</div>
     </div>
-    <div class="row">
-      <button id="btn-tour" class="btn" style="flex:1">🎬 自動導覽</button>
-      <button id="btn-share" class="btn" style="flex:1">🔗 分享視角</button>
+  </div>
+
+  <div id="minimap-wrap">
+    <div id="minimap-head">
+      <span>🗺️ 雷達小地圖</span>
+      <button id="btn-minimap" title="收合/展開小地圖">▾</button>
     </div>
-    <div class="row">
-      <button id="btn-festival" class="btn" style="flex:1">🎆 南投燈會</button>
-      <button id="btn-season" class="btn" style="flex:1">☀️ 晴朗</button>
-    </div>
-    <div class="row">
-      <button id="btn-ride" class="btn" style="flex:1">🚌 搭車逛南投</button>
-      <button id="btn-walk" class="btn" style="flex:1">🚶 自由散步</button>
-    </div>
-    <div class="row">
-      <button id="btn-sprite" class="btn" style="flex:1">🎨 2D插畫</button>
-      <button id="btn-bgm" class="btn" style="flex:1.1">🎵 音樂：關</button>
-      <button id="btn-sound" class="btn" style="flex:0.85">🔊 音效</button>
-    </div>
-    <div class="row">
-      <button id="btn-speed" class="btn" style="flex:0.7">⏩ 1x</button>
-      <button id="btn-labels" class="btn" style="flex:1.2">🏷️ 地標：開</button>
-      <button id="btn-postcard" class="btn" style="flex:1">📸 明信片</button>
-    </div>
-    <div id="hud-hint" class="hint">左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物</div>
+    <canvas id="minimap" width="160" height="160"></canvas>
   </div>
 
   <div id="dpad">
@@ -290,12 +343,15 @@
   </div>
 
   <div class="bottom-dock">
-    <div class="cat-tabs">
-      <button class="cat-tab active" data-cat="all">全部 (37)</button>
-      <button class="cat-tab" data-cat="city">🏛️ 南投市區</button>
-      <button class="cat-tab" data-cat="zx">⛩️ 中興新村</button>
-      <button class="cat-tab" data-cat="scenic">🌉 大橋與景觀</button>
-      <button class="cat-tab" data-cat="food">🏮 夜市與美食</button>
+    <div class="dock-top-row">
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-cat="all">全部 (37)</button>
+        <button class="cat-tab" data-cat="city">🏛️ 南投市區</button>
+        <button class="cat-tab" data-cat="zx">⛩️ 中興新村</button>
+        <button class="cat-tab" data-cat="scenic">🌉 大橋與景觀</button>
+        <button class="cat-tab" data-cat="food">🏮 夜市與美食</button>
+      </div>
+      <input id="search-box" type="search" placeholder="🔍 搜尋地標（書院、橋、夜市…）" autocomplete="off" />
     </div>
     <div id="landmark-chips"></div>
   </div>

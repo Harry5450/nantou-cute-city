@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { X0, X1, Z0, Z1, H, ll2xz, xz2ll } from './geo.js';
+import { osm, X0, X1, Z0, Z1, H, ll2xz, xz2ll } from './geo.js';
 import {
   uniforms, buildTerrain, buildGraph, buildRoads,
   buildBuildings, buildTrees, buildClouds,
@@ -13,7 +13,7 @@ import { buildStreetLife } from './streetlife.js';
 import {
   playStamp, playFortune, playFirework, playAnimal,
   setRainAudio, setSoundEnabled, isSoundEnabled,
-  setBgmEnabled, isBgmEnabled, setBgmNight,
+  setBgmEnabled, isBgmEnabled, setBgmPeriod, periodFromHour,
 } from './audio.js';
 
 // ---------------------------------------------------------------------------
@@ -320,13 +320,40 @@ overviewChip.addEventListener('click', () => {
 });
 chipsEl.prepend(overviewChip);
 
+const searchBox = document.getElementById('search-box');
+let searchQuery = '';
+
+function filterChips() {
+  const q = searchQuery.trim().toLowerCase();
+  for (const item of chipItems) {
+    const matchCat = q ? true : (activeCat === 'all' || item.cat === activeCat);
+    const hay = `${item.L.name} ${item.L.en || ''} ${item.L.desc || ''} ${item.L.descEn || ''}`.toLowerCase();
+    const matchQ = !q || hay.includes(q);
+    item.chip.style.display = (matchCat && matchQ) ? '' : 'none';
+  }
+}
+
+searchBox.addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  filterChips();
+});
+searchBox.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const first = chipItems.find((item) => item.chip.style.display !== 'none');
+    if (first) {
+      const a = landmarks.anchors.find((x) => x.L.id === first.id);
+      if (a) selectLandmark(a);
+    }
+  }
+});
+
 document.querySelectorAll('[data-cat]').forEach((tab) => {
   tab.addEventListener('click', () => {
     activeCat = tab.dataset.cat;
+    searchQuery = '';
+    searchBox.value = '';
     document.querySelectorAll('[data-cat]').forEach((t) => t.classList.toggle('active', t === tab));
-    for (const item of chipItems) {
-      item.chip.style.display = (activeCat === 'all' || item.cat === activeCat) ? '' : 'none';
-    }
+    filterChips();
     if (activeCat === 'zx') {
       stopFollow();
       const [x, z] = ll2xz(23.952, 120.688);
@@ -486,7 +513,8 @@ function applyTime(h) {
   hemi.intensity = THREE.MathUtils.lerp(a.hemiI, b.hemiI, f);
 
   const night = THREE.MathUtils.lerp(a.night, b.night, f);
-  setBgmNight(night > 0.45);
+  setBgmPeriod(hour);
+  updateBgmBtnLabel();
   uniforms.uNight.value = night;
   buildings.wallMat.emissiveIntensity = night * 0.95;
   for (const m of landmarks.night) m.emissiveIntensity = 0.15 + night * 1.3;
@@ -514,6 +542,16 @@ timeSlider.addEventListener('input', (e) => applyTime(parseFloat(e.target.value)
 document.querySelectorAll('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => applyTime(parseFloat(btn.dataset.preset)));
 });
+
+// Collapsible right-side controls panel (auto-collapsed on narrow mobile screens)
+const hudControls = document.getElementById('hud-controls');
+const toggleHudBtn = document.getElementById('btn-toggle-hud');
+function setHudCollapsed(col) {
+  hudControls.classList.toggle('collapsed', col);
+  toggleHudBtn.textContent = col ? '⚙️ 工具列' : '⚙️ 收合';
+}
+toggleHudBtn.addEventListener('click', () => setHudCollapsed(!hudControls.classList.contains('collapsed')));
+if (window.innerWidth <= 640) setHudCollapsed(true);
 
 const speedBtn = document.getElementById('btn-speed');
 const SPEEDS = [1, 3, 0];
@@ -546,6 +584,13 @@ spriteBtn.addEventListener('click', () => {
   spriteBtn.textContent = next ? '🎨 2D插畫' : '🧊 3D模型';
 });
 
+const BGM_PERIOD_LABELS = { morning: '🎵 晨曲', day: '🎵 午曲', sunset: '🎵 夕曲', night: '🎵 夜曲' };
+const bgmBtn = document.getElementById('btn-bgm');
+function updateBgmBtnLabel() {
+  if (!bgmBtn) return;
+  bgmBtn.textContent = isBgmEnabled() ? (BGM_PERIOD_LABELS[periodFromHour(hour)] || '🎵 音樂：開') : '🎵 音樂：關';
+}
+
 const soundBtn = document.getElementById('btn-sound');
 soundBtn.addEventListener('click', () => {
   const next = !isSoundEnabled();
@@ -554,22 +599,122 @@ soundBtn.addEventListener('click', () => {
   if (!next && isBgmEnabled()) {
     setBgmEnabled(false);
     bgmBtn.classList.remove('btn-active');
-    bgmBtn.textContent = '🎵 音樂：關';
+    updateBgmBtnLabel();
   }
   if (next) playStamp();
 });
 
-const bgmBtn = document.getElementById('btn-bgm');
 bgmBtn.addEventListener('click', () => {
   if (!isSoundEnabled()) {
     setSoundEnabled(true);
     soundBtn.textContent = '🔊 音效';
   }
   const next = !isBgmEnabled();
+  setBgmPeriod(hour);
   setBgmEnabled(next);
   bgmBtn.classList.toggle('btn-active', next);
-  bgmBtn.textContent = next ? '🎵 音樂：開' : '🎵 音樂：關';
+  updateBgmBtnLabel();
 });
+
+// ---------------------------------------------------------------------------
+// Cute Interactive Radar Minimap (click anywhere to fly camera!)
+// ---------------------------------------------------------------------------
+const miniWrap = document.getElementById('minimap-wrap');
+const miniBtn = document.getElementById('btn-minimap');
+const miniCanvas = document.getElementById('minimap');
+const miniCtx = miniCanvas.getContext('2d');
+miniBtn.addEventListener('click', () => {
+  const closed = miniWrap.classList.toggle('mini-closed');
+  miniBtn.textContent = closed ? '▴' : '▾';
+});
+if (window.innerWidth <= 640) { miniWrap.classList.add('mini-closed'); miniBtn.textContent = '▴'; }
+
+const miniBg = document.createElement('canvas');
+miniBg.width = 160; miniBg.height = 160;
+const mb = miniBg.getContext('2d');
+const wx2m = (x) => ((x - X0) / (X1 - X0)) * 160;
+const wz2m = (z) => ((z - Z0) / (Z1 - Z0)) * 160;
+
+// Pre-render cute pastel radar base (hills, Maoluo River, major roads, 37 landmark dots)
+mb.fillStyle = '#d8efc4';
+mb.fillRect(0, 0, 160, 160);
+// Bagua hills shading on west
+const hillGrad = mb.createLinearGradient(0, 0, 62, 0);
+hillGrad.addColorStop(0, '#9bd088');
+hillGrad.addColorStop(1, 'rgba(155, 208, 136, 0)');
+mb.fillStyle = hillGrad;
+mb.fillRect(0, 0, 62, 160);
+
+// Rivers (Maoluo River in bright sky blue)
+mb.strokeStyle = '#6ec8f0';
+mb.lineCap = 'round';
+mb.lineJoin = 'round';
+for (const [w, , flat] of osm.rivers) {
+  mb.lineWidth = w > 18 ? 4.2 : 1.6;
+  mb.beginPath();
+  for (let i = 0; i < flat.length; i += 2) {
+    const mx = wx2m(flat[i]), mz = wz2m(flat[i + 1]);
+    if (i === 0) mb.moveTo(mx, mz); else mb.lineTo(mx, mz);
+  }
+  mb.stroke();
+}
+
+// Major roads
+mb.strokeStyle = 'rgba(255, 250, 240, 0.85)';
+mb.lineWidth = 1.1;
+for (const e of osm.edges) {
+  const t = e[2];
+  if (t !== 'primary' && t !== 'secondary' && t !== 'trunk' && t !== 'motorway') continue;
+  const na = osm.nodes[e[0]], nb = osm.nodes[e[1]];
+  if (!na || !nb) continue;
+  mb.beginPath();
+  mb.moveTo(wx2m(na[0]), wz2m(na[1]));
+  mb.lineTo(wx2m(nb[0]), wz2m(nb[1]));
+  mb.stroke();
+}
+
+// 37 Landmark dots
+for (const a of landmarks.anchors) {
+  const mx = wx2m(a.pos.x), mz = wz2m(a.pos.z);
+  mb.fillStyle = a.L.cat === 'zx' ? '#4a90d9' : a.L.cat === 'food' ? '#e86f4c' : a.L.cat === 'scenic' ? '#48a868' : '#e05353';
+  mb.beginPath(); mb.arc(mx, mz, 2.3, 0, Math.PI * 2); mb.fill();
+  mb.strokeStyle = '#fff'; mb.lineWidth = 0.7; mb.stroke();
+}
+
+function drawMinimap(t) {
+  if (miniWrap.classList.contains('mini-closed')) return;
+  miniCtx.drawImage(miniBg, 0, 0);
+  const mx = Math.max(4, Math.min(156, wx2m(controls.target.x)));
+  const mz = Math.max(4, Math.min(156, wz2m(controls.target.z)));
+  // Camera direction cone
+  const dx = controls.target.x - camera.position.x;
+  const dz = controls.target.z - camera.position.z;
+  const ang = Math.atan2(dz, dx);
+  miniCtx.fillStyle = 'rgba(255, 165, 50, 0.34)';
+  miniCtx.beginPath();
+  miniCtx.moveTo(mx, mz);
+  miniCtx.arc(mx, mz, 16, ang - 0.45, ang + 0.45);
+  miniCtx.closePath();
+  miniCtx.fill();
+  // Pulsing target reticle
+  const pulse = 5 + Math.sin(t * 5) * 1.6;
+  miniCtx.strokeStyle = '#ff4b3e';
+  miniCtx.lineWidth = 1.6;
+  miniCtx.beginPath(); miniCtx.arc(mx, mz, pulse, 0, Math.PI * 2); miniCtx.stroke();
+  miniCtx.fillStyle = '#ff4b3e';
+  miniCtx.beginPath(); miniCtx.arc(mx, mz, 3.0, 0, Math.PI * 2); miniCtx.fill();
+}
+
+function teleportFromMinimap(e) {
+  const rect = miniCanvas.getBoundingClientRect();
+  const u = (e.clientX - rect.left) / rect.width;
+  const v = (e.clientY - rect.top) / rect.height;
+  const wx = X0 + Math.max(0.02, Math.min(0.98, u)) * (X1 - X0);
+  const wz = Z0 + Math.max(0.02, Math.min(0.98, v)) * (Z1 - Z0);
+  stopFollow();
+  flyTo(new THREE.Vector3(wx, H(wx, wz), wz), Math.max(camera.zoom, 1.8));
+}
+miniCanvas.addEventListener('click', teleportFromMinimap);
 
 const festBtn = document.getElementById('btn-festival');
 festBtn.addEventListener('click', () => {
@@ -851,6 +996,7 @@ function animate() {
   }
 
   controls.update();
+  drawMinimap(uniforms.uTime.value);
 
   if (controls.target.distanceToSquared(lastShadowTarget) > 250 * 250) {
     lastShadowTarget.copy(controls.target);

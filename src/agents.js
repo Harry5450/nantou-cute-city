@@ -249,13 +249,18 @@ export function buildAgents(graph) {
   const cyclists139 = spawn(route139Edges.length ? route139Edges : driveEdges, 18, [5.5, 8.5], 0.40);
   const zxBikes = spawn(zxEdges.length ? zxEdges : driveEdges, 16, [4.2, 6.2], 0.42);
 
-  // Stadium joggers running laps on Nantou County Stadium red oval track
+  // Stadium joggers running laps on Nantou County Stadium leveled true-oval red track
   const [stX, stZ] = ll2xz(23.90523, 120.68193);
-  const stY = H(stX, stZ) + 0.9;
+  let stMaxH = H(stX, stZ);
+  for (let dx = -58; dx <= 58; dx += 29) {
+    for (let dz = -85; dz <= 85; dz += 28) stMaxH = Math.max(stMaxH, H(stX + dx, stZ + dz));
+  }
+  const stY = stMaxH + 1.65;
+  const stRot = 0.275, stCos = Math.cos(stRot), stSin = Math.sin(stRot);
   const runners = Array.from({ length: 16 }, (_, i) => ({
-    angle: (i / 16) * Math.PI * 2,
-    laneR: 45 + (i % 4) * 3.2,
-    speed: 0.08 + r() * 0.05,
+    s: (i / 16), // normalized perimeter progress [0, 1)
+    laneR: 35.5 + (i % 4) * 3.1,
+    speed: 0.016 + r() * 0.008,
     phase: r() * 6.28,
   }));
 
@@ -355,13 +360,34 @@ export function buildAgents(graph) {
   }
 
   function stepRunners(dt, t) {
+    const hs = 36;
     for (let i = 0; i < runners.length; i++) {
       const rn = runners[i];
-      rn.angle += rn.speed * dt;
-      const rx = rn.laneR * 1.25, rz = rn.laneR * 0.78;
-      const px = stX + Math.cos(rn.angle) * rx;
-      const pz = stZ + Math.sin(rn.angle) * rz;
-      const tx = -Math.sin(rn.angle) * rx, tz = Math.cos(rn.angle) * rz;
+      const R = rn.laneR;
+      const straight = hs * 2;
+      const arc = Math.PI * R;
+      const perim = 2 * straight + 2 * arc;
+      rn.s = (rn.s + rn.speed * dt) % 1;
+      let d = rn.s * perim;
+      let lx, lz, ltx, ltz;
+      if (d < straight) {
+        lx = R; lz = -hs + d; ltx = 0; ltz = 1;
+      } else if (d < straight + arc) {
+        const a = ((d - straight) / arc) * Math.PI; // 0 -> PI
+        lx = Math.cos(a) * R; lz = hs + Math.sin(a) * R;
+        ltx = -Math.sin(a); ltz = Math.cos(a);
+      } else if (d < 2 * straight + arc) {
+        lx = -R; lz = hs - (d - straight - arc); ltx = 0; ltz = -1;
+      } else {
+        const a = Math.PI + ((d - 2 * straight - arc) / arc) * Math.PI;
+        lx = Math.cos(a) * R; lz = -hs + Math.sin(a) * R;
+        ltx = -Math.sin(a); ltz = Math.cos(a);
+      }
+      // Rotate by stRot around Y: x' = lx*cos + lz*sin, z' = -lx*sin + lz*cos
+      const px = stX + lx * stCos + lz * stSin;
+      const pz = stZ - lx * stSin + lz * stCos;
+      const tx = ltx * stCos + ltz * stSin;
+      const tz = -ltx * stSin + ltz * stCos;
       const bob = Math.abs(Math.sin(t * 10 + rn.phase)) * 0.65;
       if (spriteMode) {
         if (rn._sp) rn._sp.position.set(px, stY + bob, pz);
