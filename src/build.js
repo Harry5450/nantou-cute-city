@@ -374,6 +374,8 @@ export function buildBuildings(overrides) {
   const rp = [], rn = [], rc = [];
   const lp = [];
   const tanks = [];
+  const sheds = [];
+  const SHED_COLS = ['#e07a5f', '#72b095', '#76a9d4', '#f2b866', '#c97867', '#89c4a7'].map(C);
   const info = [];
   const tex = windowTextures();
   const col = new THREE.Color(), rcol = new THREE.Color();
@@ -432,9 +434,15 @@ export function buildBuildings(overrides) {
       for (const v of seq) { rp.push(v.x, top, v.y); rn.push(0, 1, 0); rc.push(rcol.r, rcol.g, rcol.b); }
     }
 
-    // stainless water tanks on rooftops — very Taiwan
-    if (!ov.noTank && area > 40 && area < 900 && hgt < 30 && r() < 0.5 && pointInPoly(cx, cz, flat)) {
-      tanks.push([cx + (r() - 0.5) * 2, top, cz + (r() - 0.5) * 2, 0.8 + r() * 0.5]);
+    // stainless water tanks + diverse cute pitched roofs / Taiwanese rooftop sheds
+    if (!ov.noTank && area > 40 && area < 900 && hgt < 30 && pointInPoly(cx, cz, flat)) {
+      if (r() < 0.45) tanks.push([cx + (r() - 0.5) * 2, top, cz + (r() - 0.5) * 2, 0.8 + r() * 0.5]);
+      if (area < 340 && r() < 0.34) {
+        const sz = Math.min(11, Math.sqrt(area) * 0.62);
+        const dx0 = flat[2] - flat[0], dz0 = flat[3] - flat[1];
+        const ang = Math.atan2(dx0, dz0);
+        sheds.push([cx, top, cz, sz, 2.2 + r() * 1.6, ang, Math.floor(r() * SHED_COLS.length)]);
+      }
     }
 
     // occupancy (keep trees off roofs)
@@ -474,7 +482,20 @@ export function buildBuildings(overrides) {
   tanks.forEach(([x, y, z, s], k) => { mm.makeScale(s, s, s).setPosition(x, y, z); tankMesh.setMatrixAt(k, mm); });
   tankMesh.castShadow = true;
 
-  return { walls, roofs, lines, tanks: tankMesh, wallMat, info };
+  // Instanced cute pitched roofs / Taiwanese rooftop additions (鐵皮屋頂與日系斜瓦)
+  const sg = new THREE.ConeGeometry(0.75, 1, 4);
+  sg.rotateY(Math.PI / 4);
+  sg.translate(0, 0.5, 0);
+  const shedMesh = new THREE.InstancedMesh(sg, toon({}), sheds.length);
+  const q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  sheds.forEach(([x, y, z, sz, h, ang, ci], k) => {
+    mm.compose(p.set(x, y, z), q.setFromAxisAngle(up, ang), sc.set(sz, h, sz * 0.85));
+    shedMesh.setMatrixAt(k, mm);
+    shedMesh.setColorAt(k, SHED_COLS[ci]);
+  });
+  if (shedMesh.instanceColor) shedMesh.instanceColor.needsUpdate = true;
+
+  return { walls, roofs, lines, tanks: tankMesh, sheds: shedMesh, wallMat, info };
 }
 
 // ---------------------------------------------------------------------------

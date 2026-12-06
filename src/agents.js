@@ -5,6 +5,10 @@
 import * as THREE from 'three';
 import { rng, ll2xz, H } from './geo.js';
 import { toon, DRIVE, WALK, edgeY } from './build.js';
+import {
+  makeCarTexture, makeBusTexture, makeScooterTexture,
+  makeCyclistTexture, makeChibiPersonTexture,
+} from './sprites.js';
 
 function sampleEdge(e, s) {
   const cum = e.cum, pts = e.pts;
@@ -276,8 +280,51 @@ export function buildAgents(graph) {
   const zxBikeMesh = mkMesh(bikeGeo(), zxBikes.length, pedColors, 'zxbike');
   const runnerMesh = mkMesh(pedGeo(), runners.length, jerseyColors, 'runner');
 
+  const meshGroup = new THREE.Group();
+  meshGroup.add(carMesh, scooterMesh, busMesh, pedMesh, cyclistMesh, zxBikeMesh, runnerMesh);
+
+  // 2D Hand-Illustrated Japanese Anime Billboard Sprites (default ON!)
+  const spriteGroup = new THREE.Group();
+  const spriteClickables = [];
+  const carTex = ['#ff8b94', '#ffd371', '#7fd1ae', '#8ec5fc', '#f7a8d0'].map(makeCarTexture);
+  const busTex = makeBusTexture();
+  const scootTex = ['#7fd1ae', '#ffd371', '#ff8b94', '#8ec5fc'].map(makeScooterTexture);
+  const cycTex = ['#ff4d6d', '#3a86ff', '#ffbe0b', '#06d6a0'].map(makeCyclistTexture);
+  const pedTex = [
+    makeChibiPersonTexture('#ff7b89', '#4a352a'),
+    makeChibiPersonTexture('#6ec6ff', '#3a2d28'),
+    makeChibiPersonTexture('#ffd166', '#5c3c28'),
+    makeChibiPersonTexture('#80d8a8', '#3e2d25'),
+    makeChibiPersonTexture('#c39cf6', '#4a352a'),
+  ];
+
+  function attachSprites(list, textures, w, h, tag, clickable = true) {
+    const mats = (Array.isArray(textures) ? textures : [textures]).map((map) => new THREE.SpriteMaterial({ map, transparent: true }));
+    list.forEach((a, i) => {
+      const sp = new THREE.Sprite(mats[i % mats.length]);
+      sp.scale.set(w, h, 1);
+      sp.center.set(0.5, 0.05);
+      sp.userData = { agentType: tag, agentIndex: i };
+      spriteGroup.add(sp);
+      a._sp = sp;
+      if (clickable) spriteClickables.push(sp);
+    });
+  }
+
+  attachSprites(cars, carTex, 14, 10.5, 'car', true);
+  attachSprites(scooters, scootTex, 10.5, 10.5, 'scooter', true);
+  attachSprites(buses, busTex, 21, 13.5, 'bus', true);
+  attachSprites(peds, pedTex, 8.2, 9.5, 'ped', false);
+  attachSprites(cyclists139, cycTex, 11.5, 11.5, 'cyclist139', true);
+  attachSprites(zxBikes, cycTex, 11, 11, 'zxbike', true);
+  attachSprites(runners, pedTex, 8.5, 9.8, 'runner', false);
+
+  let spriteMode = true;
+  meshGroup.visible = false;
+  spriteGroup.visible = true;
+
   const group = new THREE.Group();
-  group.add(carMesh, scooterMesh, busMesh, pedMesh, cyclistMesh, zxBikeMesh, runnerMesh);
+  group.add(meshGroup, spriteGroup);
 
   const dummy = new THREE.Object3D();
 
@@ -294,13 +341,17 @@ export function buildAgents(graph) {
       const px = st.x + rx * off, py = st.y + 0.6 + bob, pz = st.z + rz * off;
       a.pos.set(px, py, pz);
       a.yaw = Math.atan2(fx, fz);
-      dummy.position.set(px, py, pz);
-      dummy.rotation.set(0, a.yaw, 0);
-      dummy.scale.set(scale, scale, scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      if (spriteMode) {
+        if (a._sp) a._sp.position.set(px, py, pz);
+      } else {
+        dummy.position.set(px, py, pz);
+        dummy.rotation.set(0, a.yaw, 0);
+        dummy.scale.set(scale, scale, scale);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    if (!spriteMode) mesh.instanceMatrix.needsUpdate = true;
   }
 
   function stepRunners(dt, t) {
@@ -311,34 +362,43 @@ export function buildAgents(graph) {
       const px = stX + Math.cos(rn.angle) * rx;
       const pz = stZ + Math.sin(rn.angle) * rz;
       const tx = -Math.sin(rn.angle) * rx, tz = Math.cos(rn.angle) * rz;
-      const bob = Math.abs(Math.sin(t * 10 + rn.phase)) * 0.55;
-      dummy.position.set(px, stY + bob, pz);
-      dummy.rotation.set(0, Math.atan2(tx, tz), 0);
-      dummy.scale.set(1.9, 1.9, 1.9);
-      dummy.updateMatrix();
-      runnerMesh.setMatrixAt(i, dummy.matrix);
+      const bob = Math.abs(Math.sin(t * 10 + rn.phase)) * 0.65;
+      if (spriteMode) {
+        if (rn._sp) rn._sp.position.set(px, stY + bob, pz);
+      } else {
+        dummy.position.set(px, stY + bob, pz);
+        dummy.rotation.set(0, Math.atan2(tx, tz), 0);
+        dummy.scale.set(1.9, 1.9, 1.9);
+        dummy.updateMatrix();
+        runnerMesh.setMatrixAt(i, dummy.matrix);
+      }
     }
-    runnerMesh.instanceMatrix.needsUpdate = true;
+    if (!spriteMode) runnerMesh.instanceMatrix.needsUpdate = true;
   }
 
   const pools = { bus: buses, cyclist139: cyclists139, zxbike: zxBikes, scooter: scooters, car: cars };
 
   return {
     group,
-    clickable: [busMesh, cyclistMesh, zxBikeMesh, scooterMesh, carMesh],
+    get clickable() { return spriteMode ? spriteClickables : [busMesh, cyclistMesh, zxBikeMesh, scooterMesh, carMesh]; },
+    get spriteMode() { return spriteMode; },
+    setSpriteMode(on) {
+      spriteMode = on;
+      spriteGroup.visible = on;
+      meshGroup.visible = !on;
+    },
     getAgent(type, index) {
       const list = pools[type];
       if (!list || !list.length) return null;
       return list[((index % list.length) + list.length) % list.length];
     },
     update(dt, t) {
-      // Miniature diorama proportions so vehicles & chibi people read clearly!
       stepGroup(cars, carMesh, DRIVE, dt, t, 0, null, 1.65);
-      stepGroup(scooters, scooterMesh, DRIVE, dt, t, 0.12, null, 1.85);
+      stepGroup(scooters, scooterMesh, DRIVE, dt, t, 0.14, null, 1.85);
       stepGroup(buses, busMesh, DRIVE, dt, t, 0, null, 1.4);
-      stepGroup(peds, pedMesh, WALK, dt, t, 0.45, null, 2.0);
-      stepGroup(cyclists139, cyclistMesh, DRIVE, dt, t, 0.16, route139Filter, 2.0);
-      stepGroup(zxBikes, zxBikeMesh, DRIVE, dt, t, 0.14, zxFilter, 1.95);
+      stepGroup(peds, pedMesh, WALK, dt, t, 0.55, null, 2.0);
+      stepGroup(cyclists139, cyclistMesh, DRIVE, dt, t, 0.18, route139Filter, 2.0);
+      stepGroup(zxBikes, zxBikeMesh, DRIVE, dt, t, 0.16, zxFilter, 1.95);
       stepRunners(dt, t);
     },
   };

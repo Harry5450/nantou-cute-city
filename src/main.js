@@ -9,6 +9,11 @@ import { LANDMARKS, prepareLandmarks, buildLandmarks } from './landmarks.js';
 import { buildAgents } from './agents.js';
 import { buildFestivalEffects } from './effects.js';
 import { TOURS, buildTourVisuals } from './tour.js';
+import { buildStreetLife } from './streetlife.js';
+import {
+  playStamp, playFortune, playFirework, playAnimal,
+  setRainAudio, setSoundEnabled, isSoundEnabled,
+} from './audio.js';
 
 // ---------------------------------------------------------------------------
 // Renderer, Scene, Orthographic Isometric Camera
@@ -87,13 +92,16 @@ scene.add(roadMesh, bridgeRails);
 
 const overrides = prepareLandmarks();
 const buildings = buildBuildings(overrides);
-scene.add(buildings.walls, buildings.roofs, buildings.lines, buildings.tanks);
+scene.add(buildings.walls, buildings.roofs, buildings.lines, buildings.tanks, buildings.sheds);
 
 const trees = buildTrees(graph);
 scene.add(trees);
 
 const landmarks = buildLandmarks(buildings.info);
 scene.add(landmarks.group);
+
+const streetLife = buildStreetLife(graph);
+scene.add(streetLife.group);
 
 const clouds = buildClouds();
 scene.add(clouds);
@@ -198,6 +206,7 @@ function collectStamp(id) {
     stamps.add(id);
     localStorage.setItem(STAMP_KEY, JSON.stringify([...stamps]));
     updateStampUI();
+    playStamp();
   }
 }
 function collectEgg(egg, worldPos) {
@@ -205,6 +214,7 @@ function collectEgg(egg, worldPos) {
   localStorage.setItem(EGG_KEY, JSON.stringify([...foundEggs]));
   updateStampUI();
   festival.triggerBurst(worldPos.x, worldPos.z);
+  playAnimal(egg.id);
   showToast(I18N[lang].eggFound(lang === 'zh' ? egg.nameZh : egg.nameEn, foundEggs.size));
 }
 
@@ -242,6 +252,7 @@ function renderCard(anchor) {
       const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
       fortuneBox.textContent = lang === 'zh' ? f.zh : f.en;
       fortuneBox.style.display = 'block';
+      playFortune();
     });
     cardActions.appendChild(fb);
   }
@@ -252,7 +263,8 @@ function renderCard(anchor) {
     fw.addEventListener('click', () => {
       if (hour < 18.5 && hour > 6) applyTime(20.5);
       festival.triggerBurst(anchor.pos.x, anchor.pos.z);
-      setTimeout(() => festival.triggerBurst(anchor.pos.x + 60, anchor.pos.z - 50), 350);
+      playFirework();
+      setTimeout(() => { festival.triggerBurst(anchor.pos.x + 60, anchor.pos.z - 50); playFirework(); }, 350);
     });
     cardActions.appendChild(fw);
   }
@@ -378,8 +390,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     return;
   }
   const hits = raycaster.intersectObjects(agents.clickable, false);
-  if (hits.length && hits[0].instanceId !== undefined) {
-    startFollow(hits[0].object.userData.agentType, hits[0].instanceId);
+  if (hits.length) {
+    const obj = hits[0].object;
+    const idx = hits[0].instanceId !== undefined ? hits[0].instanceId : obj.userData.agentIndex;
+    if (idx !== undefined && obj.userData.agentType) {
+      startFollow(obj.userData.agentType, idx);
+    }
   }
 });
 
@@ -472,6 +488,7 @@ function applyTime(h) {
   uniforms.uNight.value = night;
   buildings.wallMat.emissiveIntensity = night * 0.95;
   for (const m of landmarks.night) m.emissiveIntensity = 0.15 + night * 1.3;
+  for (const m of streetLife.night) m.emissiveIntensity = 0.12 + night * 0.9;
   clouds.userData.mat.color.copy(cA.set('#ffffff')).lerp(cB.set('#6b7ca8'), night * 0.7);
 
   const az = ((hour - 6) / 12) * Math.PI;
@@ -517,6 +534,22 @@ seasonBtn.addEventListener('click', () => {
   festival.setSeason(festival.season + 1);
   seasonBtn.classList.toggle('btn-active', festival.season > 0);
   seasonBtn.textContent = I18N[lang].seasons[festival.season];
+  setRainAudio(festival.season === 2);
+});
+
+const spriteBtn = document.getElementById('btn-sprite');
+spriteBtn.addEventListener('click', () => {
+  const next = !agents.spriteMode;
+  agents.setSpriteMode(next);
+  spriteBtn.textContent = next ? '🎨 2D插畫' : '🧊 3D模型';
+});
+
+const soundBtn = document.getElementById('btn-sound');
+soundBtn.addEventListener('click', () => {
+  const next = !isSoundEnabled();
+  setSoundEnabled(next);
+  soundBtn.textContent = next ? '🔊 音效' : '🔇 靜音';
+  if (next) playStamp();
 });
 
 const festBtn = document.getElementById('btn-festival');
@@ -529,6 +562,7 @@ festBtn.addEventListener('click', () => {
     stopFollow();
     setWalkMode(false);
     applyTime(20.5);
+    playFirework();
     const [rx, rz] = ll2xz(23.9102, 120.6952);
     flyTo(new THREE.Vector3(rx, H(rx, rz) + 40, rz), 2.4);
   }
@@ -763,6 +797,7 @@ function animate() {
     agents.update(dt, uniforms.uTime.value);
     festival.update(rawDt, uniforms.uTime.value, controls.target);
     tourVisuals.update(uniforms.uTime.value);
+    streetLife.update(uniforms.uTime.value);
   }
 
   // Walkable chibi avatar movement (relative to current camera orientation)
