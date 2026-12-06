@@ -119,11 +119,11 @@ const foundEggs = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]'));
 const I18N = {
   zh: {
     title: '🏡 南投市區＆中興新村 3D 可愛地圖',
-    sub: '25 座真實地標｜139單車・體育場慢跑・燈會煙火・自動導覽・自由散步',
+    sub: '33 座真實地標｜5 大跨溪橋・夜市老街・139單車・燈會煙火・自動導覽',
     time: '🕒 時間',
     hint: '左鍵旋轉 · 右鍵平移 · 滾輪縮放 · 點車可跟隨 · 找 3 隻隱藏動物',
     overview: '🗺️ 南投＋中興全景',
-    all: '全部 (25)', city: '🏛️ 南投市區', zx: '⛩️ 中興新村', scenic: '🌳 景觀工廠', food: '🍜 美食特產',
+    all: '全部 (33)', city: '🏛️ 南投市區', zx: '⛩️ 中興新村', scenic: '🌉 大橋與景觀', food: '🏮 夜市與美食',
     labelsOn: '🏷️ 地標：開', labelsOff: '🏷️ 地標：關',
     festivalOn: '🎆 燈會：開', festivalOff: '🎆 南投燈會',
     ride: '🚌 搭車逛南投', walkOn: '🚶 散步中', walkOff: '🚶 自由散步',
@@ -145,11 +145,11 @@ const I18N = {
   },
   en: {
     title: '🏡 Nantou & Zhongxing 3D Cute Map',
-    sub: '25 Landmarks · Cyclists · Runners · Guided Tours · Free Walk · Easter Eggs',
+    sub: '33 Landmarks · 5 Bridges · Night Markets · Cyclists · Guided Tours',
     time: '🕒 Time',
     hint: 'Drag rotate · Right-drag pan · Scroll zoom · Click vehicles or hidden animals',
     overview: '🗺️ Full Overview',
-    all: 'All (25)', city: '🏛️ Downtown', zx: '⛩️ Zhongxing', scenic: '🌳 Scenic', food: '🍜 Local Food',
+    all: 'All (33)', city: '🏛️ Downtown', zx: '⛩️ Zhongxing', scenic: '🌉 Bridges & Scenic', food: '🏮 Markets & Food',
     labelsOn: '🏷️ Pins: ON', labelsOff: '🏷️ Pins: OFF',
     festivalOn: '🎆 Festival: ON', festivalOff: '🎆 Lantern Fest',
     ride: '🚌 Ride & Follow', walkOn: '🚶 Walking', walkOff: '🚶 Free Walk',

@@ -5,17 +5,17 @@ import { H } from './geo.js';
 export const TOURS = [
   {
     id: 'food_heritage',
-    nameZh: '🍜 市區美食古蹟巡禮',
-    nameEn: '🍜 Downtown Food & Heritage',
+    nameZh: '🍜 市區老街美食＆夜市巡禮',
+    nameEn: '🍜 Downtown Old Street & Night Market',
     color: '#ff7b54',
-    stops: ['noodle', 'temple', 'academy', 'tax', 'cityhall', 'bawan', 'gov', 'river'],
+    stops: ['roundabout', 'noodle', 'temple', 'academy', 'tax', 'cityhall', 'bawan', 'sanhe_nm', 'gov', 'lumei_bridge'],
   },
   {
     id: 'zx_bagua',
-    nameZh: '🌿 中興新村＆八卦山一日遊',
-    nameEn: '🌿 Zhongxing & Bagua Day Tour',
+    nameZh: '🌿 中興新村・大橋＆八卦山一日遊',
+    nameEn: '🌿 Zhongxing, Bridges & Bagua Tour',
     color: '#38b6ff',
-    stops: ['zx_gate', 'zx_prov', 'zx_hall', 'laohu', 'icebrick', 'winery', 'sunnyhills', 'cypress', 'skybridge'],
+    stops: ['zx_gate', 'zx_prov', 'zx_hall', 'zx_walk', 'laohu', 'icebrick', 'zushi_bridge', 'winery', 'sunnyhills', 'cypress', 'skybridge'],
   },
 ];
 

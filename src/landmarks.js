@@ -37,9 +37,12 @@ export const LANDMARKS = [
   { id: 'stadium', cat: 'city', name: '南投縣體育場', en: 'Nantou Stadium', emoji: '🏟️', lat: 23.90523, lon: 120.68193, zoom: 4.2,
     desc: '南崗一路｜標準紅土田徑跑道（有小人在慢跑！）、中央草皮、看台雨棚與四座夜間照明燈塔。',
     descEn: 'Nangang 1st Rd | Red running track with live joggers, soccer pitch, grandstand & floodlights.' },
+  { id: 'roundabout', cat: 'city', name: '南投圓環・彰南路老街商圈', en: 'Nantou Roundabout & Old Street', emoji: '🏮', lat: 23.90861, lon: 120.68667, zoom: 6.2,
+    desc: '彰南路二段×民族路×復興路｜南投市最熱鬧的百年老街形象商圈核心！圓環地標與人氣「圓環意麵」就在這。',
+    descEn: 'Zhangnan Rd & Minzu Rd | Bustling historic downtown roundabout, shopping arcade & famous Roundabout Noodles.' },
   { id: 'river', cat: 'city', name: '貓羅溪', en: 'Maoluo River', emoji: '🏞️', lat: 23.9102, lon: 120.6952, zoom: 2.5,
-    desc: '貫穿南投市的母親河，沿岸卵石沙洲、綠美橋與白鷺鷥，也是每年南投燈會煙火主場！',
-    descEn: 'Nantou City’s mother river with red arch footbridge, egrets & annual Lantern Festival fireworks!' },
+    desc: '貫穿南投市的母親河，沿岸卵石沙洲、多座跨溪大橋與白鷺鷥，也是每年南投燈會煙火主場！',
+    descEn: 'Nantou City’s mother river with iconic bridges, egrets & annual Lantern Festival fireworks!' },
 
   // --- 中興新村 ---
   { id: 'zx_gate', cat: 'zx', name: '中興新村牌樓', en: 'Zhongxing Arch & Lotus', emoji: '⛩️', lat: 23.95528, lon: 120.68150, zoom: 5,
@@ -57,12 +60,27 @@ export const LANDMARKS = [
     wall: '#f4f0e4', roof: '#8aa8b8', h: 12, find: '臺灣省政資料館', zoom: 5.5,
     desc: '中正路2號｜展示臺灣省政歷史與中興新村花園城市規劃的經典建築。',
     descEn: 'No. 2 Zhongzheng Rd | Exhibition hall preserving Taiwan’s garden-city history.' },
+  { id: 'zx_walk', cat: 'zx', name: '省府日常散策・文創老街', en: 'Zhongxing Cultural Lane', emoji: '🛍️', lat: 23.94650, lon: 120.69520, zoom: 5.8,
+    desc: '光明二路｜中興新村懷舊眷村宿舍群改建的文創老街，周末大操場旁還有熱鬧的轆轆散步市集！',
+    descEn: 'Guangming 2nd Rd | Vintage village craft shops, cafes & weekend artisan market.' },
   { id: 'historica', cat: 'zx', name: '國史館臺灣文獻館', en: 'Taiwan Historica', emoji: '🏯', lat: 23.93700, lon: 120.70078,
     wall: '#fbf2e0', roof: '#f0b84a', h: 16, find: '文獻大樓', zoom: 4.8,
     desc: '光明一路254號｜氣派的傳統宮殿式金黃屋頂建築群，典藏珍貴臺灣歷史文獻。',
     descEn: 'No. 254 Guangming 1st Rd | Grand golden palace-roofed archive museum of Taiwanese history.' },
 
-  // --- 景觀與觀光工廠 ---
+  // --- 景觀、重要大橋與觀光工廠 ---
+  { id: 'lumei_bridge', cat: 'scenic', name: '軍功綠美橋', en: 'Lumei Red Arch Bridge', emoji: '🌉', lat: 23.91492, lon: 120.69510, zoom: 4.5,
+    desc: '橫跨貓羅溪｜全長 280 公尺經典朱紅色三連跨鋼拱景觀吊橋，專供行人、單車與機車通行，夜間點燈超浪漫！',
+    descEn: 'Over Maoluo River | Iconic 280m vermilion-red triple-arch pedestrian & scooter suspension bridge.' },
+  { id: 'jungong_bridge', cat: 'scenic', name: '軍功橋', en: 'Jungong Bridge', emoji: '🌉', lat: 23.91395, lon: 120.69599, zoom: 4.2,
+    desc: '中興路｜連接中興新村與南投市區最重要的交通動脈大橋，與旁邊的紅色綠美橋形成經典雙橋地景。',
+    descEn: 'Zhongxing Rd | Main arterial bridge connecting Zhongxing New Village and downtown Nantou.' },
+  { id: 'zushi_bridge', cat: 'scenic', name: '祖師橋', en: 'Zushi Cable Bridge', emoji: '🌉', lat: 23.92237, lon: 120.68851, zoom: 3.8,
+    desc: '南投交流道旁｜橫跨貓羅溪的壯觀白色雙塔大橋，串聯國道三號、南投燈會會展中心與市區。',
+    descEn: 'Near Nantou Interchange | Grand white twin-pylon bridge spanning Maoluo River by the Expo Hub.' },
+  { id: 'nangang_bridge', cat: 'scenic', name: '南崗大橋', en: 'Nangang Bridge', emoji: '🌉', lat: 23.94237, lon: 120.67458, zoom: 4.0,
+    desc: '台3甲線｜跨越貓羅溪北段的重要大橋，連接南崗工業區與中興新村。',
+    descEn: 'Prov. Hwy 3A | Major northern bridge over Maoluo River linking Nangang & Zhongxing.' },
   { id: 'expo', cat: 'scenic', name: '南投燈會主場・會展中心', en: 'Nantou Expo & Lantern Hub', emoji: '🏮', lat: 23.92554, lon: 120.68750,
     wall: '#eef5fc', roof: '#7eb2db', h: 14, find: '南投縣農工商會展中心', zoom: 4.6,
     desc: '祖祠東路26號｜每年新春「南投燈會」與世界茶業博覽會主場地，門口有發光燈會大拱門！',
@@ -81,7 +99,13 @@ export const LANDMARKS = [
     desc: '八卦路710號｜139 縣道最夢幻的秋冬秘境！整片金黃橘紅落羽松林，單車族必停拍照點。',
     descEn: 'No. 710 Bagua Rd | Dreamy autumn orange-and-gold bald cypress grove along Route 139.' },
 
-  // --- 美食與在地特產 ---
+  // --- 夜市、美食與在地特產 ---
+  { id: 'sanhe_nm', cat: 'food', name: '南投三和夜市（家樂福夜市）', en: 'Sanhe (Carrefour) Night Market', emoji: '🏮', lat: 23.90546, lon: 120.68916, zoom: 5.5,
+    desc: '三和三路21號（家樂福四周）｜每週三限定！圍繞家樂福擺滿一整圈 600 公尺的南投市最大夜市，牛排、啾啾蛋、地瓜球超熱鬧！',
+    descEn: 'Wednesdays 17:30–22:30 | Nantou City’s largest weekly night market looping 600m around Carrefour!' },
+  { id: 'zuci_nm', cat: 'food', name: '祖祠路週日夜市', en: 'Zuci Sunday Night Market', emoji: '🏮', lat: 23.92460, lon: 120.68580, zoom: 5.6,
+    desc: '祖祠東路46號｜每週日限定！緊鄰南投會展中心與燈會場地，是在地人週末覓食好去處。',
+    descEn: 'Sundays 17:00–23:00 | Lively Sunday night market right beside the Nantou Expo Center.' },
   { id: 'noodle', cat: 'food', name: '南投市場・友德意麵', en: 'Youde Nantou Noodles', emoji: '🍜', lat: 23.90615, lon: 120.68695, zoom: 6.8,
     desc: '中山街179號｜飄香超過一甲子的南投意麵！Q 彈細麵淋上古早味瘦肉燥，是在地人必吃早餐與午餐。',
     descEn: 'No. 179 Zhongshan St | 60-year-old market legend serving springy Nantou noodles with braised pork.' },
@@ -263,13 +287,6 @@ export function buildLandmarks(info) {
       }
       if (best) {
         const [bx, bz] = best, by = H(bx, bz);
-        const br = new THREE.Group();
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(24, 1.3, 8, 24, Math.PI), toon({ color: '#e65545' }));
-        arch.position.y = 1.5; br.add(arch);
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(52, 1.4, 5.5), toon({ color: '#fbf5e6' }));
-        deck.position.y = 2.0; br.add(deck);
-        br.position.set(bx, by, bz); br.rotation.y = 0.55;
-        group.add(br);
         // Hidden Easter egg #3: Cute White Egret (貓羅溪白鷺鷥)
         const egret = new THREE.Group();
         const ew = toon({ color: '#ffffff' }), beakM = toon({ color: '#ffb830' });
@@ -957,9 +974,254 @@ export function buildLandmarks(info) {
       anchors.push({ L, pos: new THREE.Vector3(x, y + 28, z), zoom: L.zoom });
       continue;
     }
+
+    // 19. 軍功綠美橋: iconic 3-span vermilion-red steel arch suspension bridge at EXACT OSM endpoints!
+    if (L.id === 'lumei_bridge') {
+      const b = buildSpanBridge([23.91408, 120.69354], [23.91576, 120.69666], {
+        type: 'arch', spans: 3, archColor: '#e64538', width: 9, deckColor: '#fbf5e6', night,
+      });
+      group.add(b.group);
+      anchors.push({ L, pos: b.center.clone().add(new THREE.Vector3(0, 34, 0)), zoom: L.zoom });
+      continue;
+    }
+
+    // 20. 軍功橋: major arterial bridge next to Lumei Bridge with piers & glowing streetlamps
+    if (L.id === 'jungong_bridge') {
+      const b = buildSpanBridge([23.91549, 120.69707], [23.91234, 120.69490], {
+        type: 'viaduct', spans: 6, width: 16, deckColor: '#e8e4dc', night,
+      });
+      group.add(b.group);
+      anchors.push({ L, pos: b.center.clone().add(new THREE.Vector3(0, 22, 0)), zoom: L.zoom });
+      continue;
+    }
+
+    // 21. 祖師橋: grand white twin-pylon cable-stayed bridge over Maoluo River
+    if (L.id === 'zushi_bridge') {
+      const b = buildSpanBridge([23.92568, 120.68956], [23.91911, 120.68735], {
+        type: 'cable', spans: 2, width: 18, deckColor: '#eceae4', night,
+      });
+      group.add(b.group);
+      anchors.push({ L, pos: b.center.clone().add(new THREE.Vector3(0, 48, 0)), zoom: L.zoom });
+      continue;
+    }
+
+    // 22. 南崗大橋: wide northern Maoluo River bridge with piers & warm streetlamps
+    if (L.id === 'nangang_bridge') {
+      const b = buildSpanBridge([23.94329, 120.67558], [23.94146, 120.67358], {
+        type: 'viaduct', spans: 5, width: 16, deckColor: '#eae6de', night,
+      });
+      group.add(b.group);
+      anchors.push({ L, pos: b.center.clone().add(new THREE.Vector3(0, 22, 0)), zoom: L.zoom });
+      continue;
+    }
+
+    // 23. 南投三和夜市（家樂福夜市）: lively ring of striped night-market stalls & glowing bulbs around Carrefour!
+    if (L.id === 'sanhe_nm') {
+      const g = new THREE.Group();
+      const stallCols = ['#ff595e', '#ffca3a', '#4ea8de', '#ff924c', '#8ac926'];
+      const bulbMat = toon({ color: '#fff3b0', emissive: '#ffcf40', emissiveIntensity: 0.45 });
+      night.push(bulbMat);
+      // Loop of 24 colorful stalls around Carrefour perimeter
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const rx = 56, rz = 44;
+        const sx = Math.cos(a) * rx, sz = Math.sin(a) * rz;
+        const stall = new THREE.Group();
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), toon({ color: stallCols[i % stallCols.length] }));
+        roof.rotation.y = Math.PI / 4; roof.position.y = 4.6; stall.add(roof);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.2, 3.2), toon({ color: '#fff8ec' }));
+        counter.position.y = 1.1; stall.add(counter);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.75, 6, 6), bulbMat);
+        bulb.position.y = 6.2; stall.add(bulb);
+        stall.position.set(sx, 0, sz);
+        stall.rotation.y = -a;
+        g.add(stall);
+      }
+      // Glowing Night Market archway sign
+      const archM = toon({ color: '#ff595e', emissive: '#ff4242', emissiveIntensity: 0.45 });
+      night.push(archM);
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(18, 3.4, 1.5), archM);
+      sign.position.set(0, 10, 48); g.add(sign);
+      for (const px of [-8, 8]) {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 10, 6), toon({ color: '#ffca3a' }));
+        p.position.set(px, 5, 48); g.add(p);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 22, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 24. 祖祠路週日夜市: rows of colorful night-market tents & glowing festival bulbs
+    if (L.id === 'zuci_nm') {
+      const g = new THREE.Group();
+      const stallCols = ['#ff6b6b', '#ffd166', '#4ecdc4', '#ff9f1c'];
+      const bulbMat = toon({ color: '#fff3b0', emissive: '#ffcf40', emissiveIntensity: 0.45 });
+      night.push(bulbMat);
+      for (let r = -1; r <= 1; r += 2) for (let c = -3; c <= 3; c++) {
+        const st = new THREE.Group();
+        const rf = new THREE.Mesh(new THREE.ConeGeometry(3.8, 2.2, 4), toon({ color: stallCols[Math.abs(c + r) % stallCols.length] }));
+        rf.rotation.y = Math.PI / 4; rf.position.y = 4.2; st.add(rf);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.0, 2.8), toon({ color: '#fff8ec' }));
+        base.position.y = 1.0; st.add(base);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 6), bulbMat);
+        bulb.position.y = 5.6; st.add(bulb);
+        st.position.set(c * 10, 0, r * 9);
+        g.add(st);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 18, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 25. 南投圓環・彰南路老街商圈: downtown roundabout centerpiece + flower ring + red lanterns
+    if (L.id === 'roundabout') {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 1.0, 20), toon({ color: '#84cc76' }));
+      base.position.y = 0.5; g.add(base);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.9, 6, 20), toon({ color: '#ff8db8' }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 1.2; g.add(ring);
+      // Iconic golden roundabout centerpiece sculpture
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 5.5, 10), toon({ color: '#fff6e3' }));
+      ped.position.y = 3.2; g.add(ped);
+      const sculp = new THREE.Mesh(new THREE.OctahedronGeometry(3.2, 0), toon({ color: '#ffd166', emissive: '#ffaa00', emissiveIntensity: 0.35 }));
+      sculp.position.y = 8.4; g.add(sculp);
+      night.push(sculp.material);
+      animated.push((t) => { sculp.rotation.y = t * 0.9; });
+      // Old street festive red lanterns around the roundabout
+      const lanM = toon({ color: '#ff4b3e', emissive: '#ff3b2e', emissiveIntensity: 0.35 });
+      night.push(lanM);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const lan = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), lanM);
+        lan.position.set(Math.cos(a) * 17, 7.5, Math.sin(a) * 17);
+        g.add(lan);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 18, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 26. 省府日常散策・文創老街: vintage village artisan tents & pastel bunting
+    if (L.id === 'zx_walk') {
+      const g = new THREE.Group();
+      const cols = ['#fff2cc', '#d4f0f0', '#ffe0eb', '#dff4d8'];
+      for (let i = -2; i <= 2; i++) {
+        const tent = new THREE.Mesh(new THREE.ConeGeometry(4.2, 3.2, 4), toon({ color: cols[Math.abs(i) % cols.length] }));
+        tent.rotation.y = Math.PI / 4;
+        tent.position.set(i * 11, 4.5, 0);
+        g.add(tent);
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.8, 2.8), toon({ color: '#c48f5c' }));
+        desk.position.set(i * 11, 0.9, 0);
+        g.add(desk);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 16, z), zoom: L.zoom });
+      continue;
+    }
   }
 
+  // Also render 振興橋 (Southern Maoluo River bridge) in 3D along its real OSM endpoints!
+  const zhenxing = buildSpanBridge([23.90561, 120.69698], [23.90483, 120.69823], {
+    type: 'viaduct', spans: 4, width: 13, deckColor: '#e8e4dc', night,
+  });
+  group.add(zhenxing.group);
+
   return { group, anchors, night, animated, eggs };
+}
+
+// Builds a real 3D bridge precisely aligned between two OSM lat/lon endpoints.
+function buildSpanBridge([latA, lonA], [latB, lonB], opts) {
+  const [ax, az] = ll2xz(latA, lonA), [bx, bz] = ll2xz(latB, lonB);
+  const dx = bx - ax, dz = bz - az;
+  const len = Math.hypot(dx, dz);
+  const ang = Math.atan2(dx, dz);
+  const cx = (ax + bx) / 2, cz = (az + bz) / 2;
+  const deckY = Math.max(H(ax, az), H(bx, bz)) + 3.5;
+
+  const g = new THREE.Group();
+  g.position.set(cx, deckY, cz);
+  g.rotation.y = ang;
+
+  const w = opts.width || 12;
+  // Main bridge deck
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 1.8, len), toon({ color: opts.deckColor || '#eae6de' }));
+  g.add(deck);
+
+  // Concrete piers down to the riverbed
+  const spans = opts.spans || 4;
+  const pierMat = toon({ color: '#d5d0c6' });
+  for (let i = 1; i < spans; i++) {
+    const zPos = -len / 2 + (len * i) / spans;
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, 18, 3.2), pierMat);
+    pier.position.set(0, -9.5, zPos);
+    g.add(pier);
+  }
+
+  // Glowing bridge lamps along both sides
+  const lampMat = toon({ color: '#fff8d6', emissive: '#ffd166', emissiveIntensity: 0.25 });
+  if (opts.night) opts.night.push(lampMat);
+  const lampCount = Math.max(4, Math.min(12, Math.floor(len / 45)));
+  for (let i = 1; i < lampCount; i++) {
+    const zPos = -len / 2 + (len * i) / lampCount;
+    for (const sx of [-w / 2 + 0.6, w / 2 - 0.6]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 6.5, 5), toon({ color: '#f2f2f2' }));
+      pole.position.set(sx, 3.8, zPos); g.add(pole);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 6, 6), lampMat);
+      bulb.position.set(sx, 7.2, zPos); g.add(bulb);
+    }
+  }
+
+  // Iconic vermilion-red triple steel arch (軍功綠美橋)
+  if (opts.type === 'arch') {
+    const archMat = toon({ color: opts.archColor || '#e64538', emissive: '#ff5947', emissiveIntensity: 0.12 });
+    if (opts.night) opts.night.push(archMat);
+    const spanLen = len / spans;
+    for (let i = 0; i < spans; i++) {
+      const zMid = -len / 2 + spanLen * (i + 0.5);
+      const R = spanLen * 0.48;
+      for (const sx of [-w / 2 + 0.8, w / 2 - 0.8]) {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(R, 1.25, 7, 20, Math.PI), archMat);
+        arch.rotation.y = Math.PI / 2;
+        arch.scale.set(1, 0.52, 1);
+        arch.position.set(sx, 0.8, zMid);
+        g.add(arch);
+      }
+      // Cross-bracing bar at top of each arch
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(w - 1.2, 1.1, 1.4), archMat);
+      brace.position.set(0, R * 0.52 + 0.8, zMid);
+      g.add(brace);
+    }
+  }
+
+  // Grand white twin-pylon cable-stayed bridge (祖師橋)
+  if (opts.type === 'cable') {
+    const pylonMat = toon({ color: '#ffffff', emissive: '#ffe9b8', emissiveIntensity: 0.08 });
+    if (opts.night) opts.night.push(pylonMat);
+    const cableMat = toon({ color: '#e6f0f7' });
+    for (const zPos of [-len * 0.22, len * 0.22]) {
+      for (const sx of [-w / 2 - 0.5, w / 2 + 0.5]) {
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(2.4, 42, 3.2), pylonMat);
+        tower.position.set(sx, 20, zPos); g.add(tower);
+      }
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(w + 3, 2.4, 2.6), pylonMat);
+      cross.position.set(0, 36, zPos); g.add(cross);
+      // Fan of stay cables
+      for (const side of [-1, 1]) for (let k = 1; k <= 4; k++) {
+        const dzC = side * k * 24;
+        const cLen = Math.hypot(dzC, 34);
+        const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, cLen, 4), cableMat);
+        cable.position.set(0, 18, zPos + dzC / 2);
+        cable.rotation.x = Math.atan2(dzC, 34);
+        g.add(cable);
+      }
+    }
+  }
+
+  return { group: g, center: new THREE.Vector3(cx, deckY, cz) };
 }
 
 function skyBridge(cx, cz) {
