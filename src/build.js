@@ -393,6 +393,7 @@ export function buildBuildings(overrides) {
     for (let k = 0; k < flat.length; k += 2) ground = Math.min(ground, H(flat[k], flat[k + 1]));
     const base = ground - 4, top = ground + hgt;
     info.push({ ground, top, cx, cz, area });
+    if (ov.skip) continue;
     col.set(ov.wall || WALLS[Math.floor(r() * WALLS.length)]);
     rcol.set(ov.roof || ROOFS[Math.floor(r() * ROOFS.length)]);
     const ccw = signed > 0;

@@ -23,9 +23,15 @@ export const LANDMARKS = [
     desc: '中山街61號｜建於清嘉慶年間的南投城隍廟，重簷飛簷、牌樓與紅燈籠超有年味。',
     descEn: 'No. 61 Zhongshan St | Historic Qing-dynasty City God temple with swallowtail roofs & red lanterns.' },
   { id: 'academy', cat: 'city', name: '藍田書院', en: 'Lantian Academy', emoji: '📜', lat: 23.90744, lon: 120.68443,
-    wall: '#f5d0b5', roof: '#c46b52', h: 7, zoom: 6,
-    desc: '文昌街140號｜清道光年縣定古蹟，紅瓦紅磚三合院與院內「敬聖亭」惜字亭。',
-    descEn: 'No. 140 Wenchang St | 1831 heritage Confucian academy with terracotta roof & Jingsheng Pavilion.' },
+    wall: '#f5d0b5', roof: '#d46d52', h: 7, find: '藍田書院', skip: true, zoom: 5.5,
+    desc: '文昌街140號｜清道光年縣定古蹟！紅磚中庭、正殿文昌祠、左右護龍、三川門與院內「敬聖亭」惜字亭。',
+    descEn: 'No. 140 Wenchang St | 1831 heritage Taiwanese Sanheyuan courtyard academy with Jingsheng Pavilion.' },
+  { id: 'chufang', cat: 'city', name: '聚芳館・中山公園', en: 'Chufang Hall & Park', emoji: '🏛️', lat: 23.91109, lon: 120.68776, zoom: 6.2,
+    desc: '民生街2號｜1922 年日治歐式紅磚歷史建築，被譽為「全台最美辦公室」，座落在百年老樹中山公園內！',
+    descEn: 'No. 2 Minsheng St | 1922 European-style red-brick heritage pavilion inside leafy Zhongshan Park.' },
+  { id: 'culture', cat: 'city', name: '南投文化局・竹藝博物館', en: 'Bamboo Art Museum', emoji: '🎋', lat: 23.90824, lon: 120.68190, zoom: 5.8,
+    desc: '建國路135號｜全台唯一的竹藝博物館與演藝廳，門口有翠綠竹編藝術地標！',
+    descEn: 'No. 135 Jianguo Rd | Taiwan’s only Bamboo Art Museum & performing arts hall.' },
   { id: 'wudede', cat: 'city', name: '南投武德殿', en: 'Nantou Wudede', emoji: '⛩️', lat: 23.90942, lon: 120.68401,
     wall: '#f7ecd8', roof: '#889bb0', h: 9, find: '南投縣史館主題展示館', zoom: 6,
     desc: '彰南路二段65號｜日治時期傳統武道場古蹟，日式歇山屋頂與木造軒廊，現為南投縣文化園區。',
@@ -95,9 +101,15 @@ export const LANDMARKS = [
   { id: 'skybridge', cat: 'scenic', name: '猴探井天空之橋', en: 'Houtanjing Sky Bridge', emoji: '🌉', lat: 23.90767, lon: 120.63197, zoom: 3.8,
     desc: '猴探井街300號｜全長 204 公尺「微笑天梯」白色吊橋與觀景尖塔，旁邊還藏著八卦山小猴子喔！',
     descEn: 'No. 300 Houtanjing St | 204m smiling suspension bridge — spot the hidden Bagua monkey nearby!' },
+  { id: 'starmoon', cat: 'scenic', name: '星月天空景觀餐廳', en: 'Starmoon Sky View', emoji: '🌙', lat: 23.91020, lon: 120.63050, zoom: 4.8,
+    desc: '猴探井街146巷200號｜八卦山最高夜景景觀餐廳！夜晚會亮起超夢幻彎月與星光地標，遠眺彰化平原與高鐵。',
+    descEn: 'Bagua Ridge | Famous hilltop night-view restaurant with glowing crescent moon overlooking the plains.' },
   { id: 'cypress', cat: 'scenic', name: '139縣道・落羽松森林', en: 'Bagua Bald Cypress Forest', emoji: '🌲', lat: 23.91950, lon: 120.63880, zoom: 4.8,
     desc: '八卦路710號｜139 縣道最夢幻的秋冬秘境！整片金黃橘紅落羽松林，單車族必停拍照點。',
     descEn: 'No. 710 Bagua Rd | Dreamy autumn orange-and-gold bald cypress grove along Route 139.' },
+  { id: 'piggy', cat: 'scenic', name: '香里活力豬品牌文化館', en: 'Xiangli Piggy Museum', emoji: '🐷', lat: 23.92350, lon: 120.66820, zoom: 5.8,
+    desc: '仁和路3號｜南崗工業區超可愛粉紅豬豬主題觀光工廠，門口有圓滾滾 Q 版小豬地標！',
+    descEn: 'No. 3 Renhe Rd | Playful pink piggy food-culture museum in Nangang.' },
 
   // --- 夜市、美食與在地特產 ---
   { id: 'sanhe_nm', cat: 'food', name: '南投三和夜市（家樂福夜市）', en: 'Sanhe (Carrefour) Night Market', emoji: '🏮', lat: 23.90546, lon: 120.68916, zoom: 5.5,
@@ -243,7 +255,7 @@ export function prepareLandmarks() {
     let idx = -1;
     if (L.find) idx = bld.findIndex((b) => b[3] === L.find);
     if (idx < 0) idx = findBuilding(L.lat, L.lon);
-    if (idx >= 0) { L.bi = idx; overrides.set(idx, { wall: L.wall, roof: L.roof, h: L.h, noTank: true }); }
+    if (idx >= 0) { L.bi = idx; overrides.set(idx, { wall: L.wall, roof: L.roof, h: L.h, noTank: true, skip: !!L.skip }); }
   }
   return overrides;
 }
@@ -472,28 +484,160 @@ export function buildLandmarks(info) {
       continue;
     }
 
-    // 5. 藍田書院: bright warm terracotta traditional roof + hexagonal 敬聖亭 (惜字亭)
+    // 5. 藍田書院: custom hand-crafted Taiwanese 三合院 (open red-brick courtyard, Main Hall, Left/Right Wings, Front Gate, 敬聖亭!)
     if (L.id === 'academy') {
       const cx = ob ? ob.cx : x, cz = ob ? ob.cz : z;
-      const gy = inf ? inf.ground : y, top = inf ? inf.top : y + 7;
+      const gy = inf ? inf.ground : y;
       const g = new THREE.Group();
-      if (ob) {
-        const rf = hipRoof(ob.hx * 1.1, ob.hz * 1.1, Math.min(ob.hx, ob.hz) * 0.52, '#d46d52');
-        rf.position.set(cx, top, cz); rf.rotation.y = -ob.ang; g.add(rf);
+      const cream = toon({ color: '#fff5e4' });
+      const brick = toon({ color: '#d87052' });
+      const roofCol = '#d96b4e', ridgeCol = '#2fae9a';
+      const tileM = toon({ color: '#8ea4ba' });
+
+      // Open red-brick courtyard plaza & low perimeter wall
+      const plaza = new THREE.Mesh(new THREE.BoxGeometry(58, 0.9, 44), toon({ color: '#e6b89c' }));
+      plaza.position.y = 0.45; plaza.receiveShadow = true; g.add(plaza);
+      // Courtyard perimeter low walls
+      for (const [wx, wz, bw, bd] of [[0, -21.5, 58, 1.2], [-28.5, 0, 1.2, 44], [28.5, 0, 1.2, 44]]) {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(bw, 3.2, bd), brick);
+        w.position.set(wx, 1.8, wz); g.add(w);
       }
+
+      // 正殿 (Main Hall - 文昌祠) at rear of courtyard
+      const mainBase = new THREE.Mesh(new THREE.BoxGeometry(28, 7.5, 11), cream);
+      mainBase.position.set(0, 4.2, -13); mainBase.castShadow = true; g.add(mainBase);
+      const mainTrim = new THREE.Mesh(new THREE.BoxGeometry(28.4, 2.2, 11.4), brick);
+      mainTrim.position.set(0, 1.8, -13); g.add(mainTrim);
+      const mainRoof = templeRoof(15.5, 6.8, roofCol, ridgeCol);
+      mainRoof.position.set(0, 7.9, -13); g.add(mainRoof);
+
+      // 左、右護龍 (Symmetrical Side Wings framing the courtyard)
+      for (const sx of [-20, 20]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(8, 5.2, 22), cream);
+        wing.position.set(sx, 3.1, 0); wing.castShadow = true; g.add(wing);
+        const wTrim = new THREE.Mesh(new THREE.BoxGeometry(8.3, 1.8, 22.3), brick);
+        wTrim.position.set(sx, 1.5, 0); g.add(wTrim);
+        const wRoof = hipRoof(4.8, 12.2, 3.0, '#c96248');
+        wRoof.position.set(sx, 5.7, 0); g.add(wRoof);
+      }
+
+      // 前殿三川門 (Front Three-Bay Gatehouse with glowing red lanterns)
+      const gateHall = new THREE.Mesh(new THREE.BoxGeometry(22, 5.6, 7), brick);
+      gateHall.position.set(0, 3.3, 16); gateHall.castShadow = true; g.add(gateHall);
+      const gateDoor = new THREE.Mesh(new THREE.BoxGeometry(6, 4.2, 7.4), toon({ color: '#5c3828' }));
+      gateDoor.position.set(0, 2.5, 16); g.add(gateDoor);
+      const gateRoof = hipRoof(12.5, 4.6, 3.4, roofCol);
+      gateRoof.position.set(0, 6.1, 16); g.add(gateRoof);
+      const lanM = toon({ color: '#ff4b3e', emissive: '#ff3b2e', emissiveIntensity: 0.35 });
+      night.push(lanM);
+      for (const lx of [-6.5, -2.5, 2.5, 6.5]) {
+        const lan = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 6), lanM);
+        lan.position.set(lx, 5.2, 20.2); g.add(lan);
+      }
+
+      // Hexagonal 敬聖亭 (惜字亭) in front courtyard corner
       const pag = new THREE.Group();
-      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 3.2, 6), toon({ color: '#e07a5f' }));
-      b1.position.y = 1.6; pag.add(b1);
-      const r1 = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.8, 6), toon({ color: '#8ea4ba' }));
-      r1.position.y = 3.9; pag.add(r1);
-      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.1, 2.0, 6), toon({ color: '#fff3de' }));
-      b2.position.y = 5.2; pag.add(b2);
-      const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.6, 6), toon({ color: '#8ea4ba' }));
-      r2.position.y = 6.9; pag.add(r2);
-      pag.position.set(cx + 12, gy, cz + 10);
-      g.add(pag);
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.0, 3.4, 6), brick);
+      b1.position.y = 1.7; pag.add(b1);
+      const r1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.8, 6), tileM);
+      r1.position.y = 4.1; pag.add(r1);
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 2.0, 6), cream);
+      b2.position.y = 5.4; pag.add(b2);
+      const r2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.6, 6), tileM);
+      r2.position.y = 7.1; pag.add(r2);
+      pag.position.set(11, 0.8, 8); g.add(pag);
+
+      // Two cute courtyard green trees
+      for (const [tx, tz] of [[-11, 6], [-11, -3]]) {
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 3.5, 6), toon({ color: '#8f5d3c' }));
+        tr.position.set(tx, 2.4, tz); g.add(tr);
+        const cn = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2, 1), toon({ color: '#6ec468' }));
+        cn.position.set(tx, 6.0, tz); g.add(cn);
+      }
+
+      g.position.set(cx, gy, cz);
+      if (ob) g.rotation.y = -ob.ang;
       group.add(g);
-      anchors.push({ L, pos: new THREE.Vector3(cx, top + 12, cz), zoom: L.zoom });
+      anchors.push({ L, pos: new THREE.Vector3(cx, gy + 18, cz), zoom: L.zoom });
+      continue;
+    }
+
+    // 5a-1. 聚芳館・中山公園 (1922 歐式紅磚白飾歷史建築＋公園噴水池)
+    if (L.id === 'chufang') {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(16, 7.5, 11), toon({ color: '#d46a4e' }));
+      body.position.y = 3.75; body.castShadow = true; g.add(body);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(16.6, 1.2, 11.6), toon({ color: '#fff8ec' }));
+      trim.position.y = 7.4; g.add(trim);
+      const rf = hipRoof(9.2, 6.6, 3.8, '#8fa6bd');
+      rf.position.y = 8.0; g.add(rf);
+      // Park fountain in front
+      const fb = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 5.0, 1.2, 14), toon({ color: '#f5efe2' }));
+      fb.position.set(0, 0.6, 11); g.add(fb);
+      const fw = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 1.3, 14), toon({ color: '#78ccf2' }));
+      fw.position.set(0, 0.65, 11); g.add(fw);
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 16, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 5a-2. 南投文化局・竹藝博物館 (翠綠竹編藝術地標)
+    if (L.id === 'culture') {
+      const g = new THREE.Group();
+      const hall = new THREE.Mesh(new THREE.BoxGeometry(22, 10, 16), toon({ color: '#f4f0e4' }));
+      hall.position.y = 5; g.add(hall);
+      // Giant woven bamboo sculpture in front!
+      const bamM = toon({ color: '#70bf63' });
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.8, 14 + (k % 2) * 3, 7), bamM);
+        stalk.position.set(Math.cos(a) * 2.5, 7, 13 + Math.sin(a) * 2.5);
+        stalk.rotation.z = Math.cos(a) * 0.14;
+        g.add(stalk);
+      }
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 18, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 5a-3. 星月天空景觀餐廳 (八卦山發光彎月＆觀景亭)
+    if (L.id === 'starmoon') {
+      const g = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(12, 13, 1.6, 16), toon({ color: '#d4a373' }));
+      deck.position.y = 0.8; g.add(deck);
+      const moonM = toon({ color: '#ffe066', emissive: '#ffcc33', emissiveIntensity: 0.55 });
+      night.push(moonM);
+      const moon = new THREE.Mesh(new THREE.TorusGeometry(6.5, 1.4, 8, 18, Math.PI * 1.25), moonM);
+      moon.position.set(0, 10.5, 0); moon.rotation.z = 0.5; g.add(moon);
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(2.2, 0), moonM);
+      star.position.set(4, 15, 0); g.add(star);
+      animated.push((t) => { star.rotation.y = t * 1.4; });
+      g.position.set(x, y, z);
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 22, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 5a-4. 香里活力豬品牌文化館 (超萌粉紅 Q 版小豬！)
+    if (L.id === 'piggy') {
+      const g = new THREE.Group();
+      const pink = toon({ color: '#ffa6c1' }), darkP = toon({ color: '#ff7aa2' }), eyeM = toon({ color: '#3b3536' });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(5.2, 12, 10), pink);
+      body.scale.set(1.15, 0.95, 1.0); body.position.y = 12; g.add(body);
+      const snout = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.2, 10), darkP);
+      snout.rotation.x = Math.PI / 2; snout.position.set(0, 11.5, 5.1); g.add(snout);
+      for (const sx of [-2.4, 2.4]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.4, 4), darkP);
+        ear.position.set(sx, 16.5, 1.0); ear.rotation.z = -sx * 0.15; g.add(ear);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 6), eyeM);
+        eye.position.set(sx * 0.7, 13.4, 4.6); g.add(eye);
+      }
+      g.position.set(x, y, z);
+      animated.push((t) => { g.position.y = y + Math.abs(Math.sin(t * 2.6)) * 1.2; });
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 24, z), zoom: L.zoom });
       continue;
     }
 
