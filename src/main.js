@@ -13,6 +13,7 @@ import { buildStreetLife } from './streetlife.js';
 import {
   playStamp, playFortune, playFirework, playAnimal,
   setRainAudio, setSoundEnabled, isSoundEnabled,
+  setBgmEnabled, isBgmEnabled, setBgmNight,
 } from './audio.js';
 
 // ---------------------------------------------------------------------------
@@ -485,6 +486,7 @@ function applyTime(h) {
   hemi.intensity = THREE.MathUtils.lerp(a.hemiI, b.hemiI, f);
 
   const night = THREE.MathUtils.lerp(a.night, b.night, f);
+  setBgmNight(night > 0.45);
   uniforms.uNight.value = night;
   buildings.wallMat.emissiveIntensity = night * 0.95;
   for (const m of landmarks.night) m.emissiveIntensity = 0.15 + night * 1.3;
@@ -549,7 +551,24 @@ soundBtn.addEventListener('click', () => {
   const next = !isSoundEnabled();
   setSoundEnabled(next);
   soundBtn.textContent = next ? '🔊 音效' : '🔇 靜音';
+  if (!next && isBgmEnabled()) {
+    setBgmEnabled(false);
+    bgmBtn.classList.remove('btn-active');
+    bgmBtn.textContent = '🎵 音樂：關';
+  }
   if (next) playStamp();
+});
+
+const bgmBtn = document.getElementById('btn-bgm');
+bgmBtn.addEventListener('click', () => {
+  if (!isSoundEnabled()) {
+    setSoundEnabled(true);
+    soundBtn.textContent = '🔊 音效';
+  }
+  const next = !isBgmEnabled();
+  setBgmEnabled(next);
+  bgmBtn.classList.toggle('btn-active', next);
+  bgmBtn.textContent = next ? '🎵 音樂：開' : '🎵 音樂：關';
 });
 
 const festBtn = document.getElementById('btn-festival');
