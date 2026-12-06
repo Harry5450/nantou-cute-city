@@ -1,6 +1,7 @@
-// Cute animated agents moving along the real OSM road graph:
-// cars, scooters, Nantou buses, pedestrians, Route 139 Bagua cyclists,
-// Zhongxing New Village leisure bikes, and Nantou Stadium track runners.
+// Cute detailed miniature-diorama agents moving along the real OSM road graph:
+// Q-version cars (with windshields, headlights, taillights), Taiwanese scooters
+// (front shield, handlebars, helmeted rider), Nantou buses (roof AC, LED route sign),
+// chibi pedestrians (hair, legs, arms, backpack), Route 139 cyclists & stadium joggers.
 import * as THREE from 'three';
 import { rng, ll2xz, H } from './geo.js';
 import { toon, DRIVE, WALK, edgeY } from './build.js';
@@ -62,68 +63,151 @@ function mergeGeos(parts) {
   return out;
 }
 
+// Detailed cute Q-version Car (+Z is forward)
 function carGeo() {
-  const body = new THREE.BoxGeometry(2.1, 1.0, 3.8); body.translate(0, 0.85, 0);
-  const cab = new THREE.BoxGeometry(1.75, 0.85, 2.0); cab.translate(0, 1.65, -0.15);
-  const parts = [{ geo: body, color: '#ffffff' }, { geo: cab, color: '#d4f0ff' }];
-  for (const [x, z] of [[-1.0, -1.1], [1.0, -1.1], [-1.0, 1.1], [1.0, 1.1]]) {
-    const w = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 8);
-    w.rotateZ(Math.PI / 2); w.translate(x, 0.42, z);
-    parts.push({ geo: w, color: '#3b3f4a' });
+  const parts = [];
+  const lower = new THREE.BoxGeometry(2.3, 0.95, 4.4); lower.translate(0, 0.9, 0);
+  const cabin = new THREE.BoxGeometry(1.95, 0.95, 2.35); cabin.translate(0, 1.8, -0.2);
+  const fGlass = new THREE.BoxGeometry(1.8, 0.72, 0.14); fGlass.translate(0, 1.82, 0.96);
+  const rGlass = new THREE.BoxGeometry(1.8, 0.68, 0.14); rGlass.translate(0, 1.82, -1.36);
+  const sGlass = new THREE.BoxGeometry(2.02, 0.65, 1.85); sGlass.translate(0, 1.82, -0.2);
+  const bumperF = new THREE.BoxGeometry(2.36, 0.32, 0.35); bumperF.translate(0, 0.52, 2.15);
+  const bumperR = new THREE.BoxGeometry(2.36, 0.32, 0.35); bumperR.translate(0, 0.52, -2.15);
+  parts.push(
+    { geo: lower, color: '#ffffff' },
+    { geo: cabin, color: '#ffffff' },
+    { geo: fGlass, color: '#7cc6eb' },
+    { geo: rGlass, color: '#7cc6eb' },
+    { geo: sGlass, color: '#8fd1f2' },
+    { geo: bumperF, color: '#ece8e0' },
+    { geo: bumperR, color: '#ece8e0' }
+  );
+  // Headlights (warm yellow) & Taillights (bright red)
+  for (const sx of [-0.78, 0.78]) {
+    const hl = new THREE.BoxGeometry(0.45, 0.32, 0.15); hl.translate(sx, 0.98, 2.22);
+    const tl = new THREE.BoxGeometry(0.48, 0.28, 0.15); tl.translate(sx, 0.98, -2.22);
+    parts.push({ geo: hl, color: '#fff2a6' }, { geo: tl, color: '#ff4d4d' });
+  }
+  // 4 Wheels with hubcaps
+  for (const [x, z] of [[-1.12, -1.3], [1.12, -1.3], [-1.12, 1.3], [1.12, 1.3]]) {
+    const w = new THREE.CylinderGeometry(0.48, 0.48, 0.36, 10);
+    w.rotateZ(Math.PI / 2); w.translate(x, 0.48, z);
+    const hub = new THREE.CylinderGeometry(0.24, 0.24, 0.4, 8);
+    hub.rotateZ(Math.PI / 2); hub.translate(x, 0.48, z);
+    parts.push({ geo: w, color: '#333842' }, { geo: hub, color: '#e6ecf2' });
   }
   return mergeGeos(parts);
 }
 
+// Detailed Nantou City Bus (+Z is forward)
 function busGeo() {
-  const body = new THREE.BoxGeometry(2.6, 2.5, 8.2); body.translate(0, 1.75, 0);
-  const win = new THREE.BoxGeometry(2.68, 0.9, 6.8); win.translate(0, 2.2, 0.2);
-  const stripe = new THREE.BoxGeometry(2.66, 0.45, 8.25); stripe.translate(0, 1.25, 0);
-  const parts = [
-    { geo: body, color: '#fff8ec' },
-    { geo: win, color: '#8fd1f2' },
-    { geo: stripe, color: '#ff8a5b' },
-  ];
-  for (const [x, z] of [[-1.25, -2.5], [1.25, -2.5], [-1.25, 2.5], [1.25, 2.5]]) {
-    const w = new THREE.CylinderGeometry(0.52, 0.52, 0.35, 8);
-    w.rotateZ(Math.PI / 2); w.translate(x, 0.52, z);
-    parts.push({ geo: w, color: '#3b3f4a' });
+  const parts = [];
+  const body = new THREE.BoxGeometry(2.9, 2.8, 9.2); body.translate(0, 1.9, 0);
+  const stripe = new THREE.BoxGeometry(2.96, 0.55, 9.24); stripe.translate(0, 1.25, 0);
+  const sideWin = new THREE.BoxGeometry(2.96, 1.05, 7.6); sideWin.translate(0, 2.35, 0.1);
+  const frontWin = new THREE.BoxGeometry(2.6, 1.3, 0.16); frontWin.translate(0, 2.25, 4.58);
+  const ledSign = new THREE.BoxGeometry(1.9, 0.36, 0.18); ledSign.translate(0, 3.05, 4.6);
+  const acUnit = new THREE.BoxGeometry(1.8, 0.45, 3.6); acUnit.translate(0, 3.5, -0.4);
+  parts.push(
+    { geo: body, color: '#fffaf0' },
+    { geo: stripe, color: '#ff7b47' },
+    { geo: sideWin, color: '#7cc6eb' },
+    { geo: frontWin, color: '#7cc6eb' },
+    { geo: ledSign, color: '#ffae34' },
+    { geo: acUnit, color: '#dfe6ed' }
+  );
+  for (const sx of [-0.95, 0.95]) {
+    const hl = new THREE.BoxGeometry(0.5, 0.32, 0.16); hl.translate(sx, 0.95, 4.62);
+    const tl = new THREE.BoxGeometry(0.5, 0.35, 0.16); tl.translate(sx, 1.05, -4.62);
+    parts.push({ geo: hl, color: '#fff3ad' }, { geo: tl, color: '#ff4242' });
+  }
+  for (const [x, z] of [[-1.4, -2.8], [1.4, -2.8], [-1.4, 2.8], [1.4, 2.8]]) {
+    const w = new THREE.CylinderGeometry(0.58, 0.58, 0.4, 10);
+    w.rotateZ(Math.PI / 2); w.translate(x, 0.58, z);
+    parts.push({ geo: w, color: '#333842' });
   }
   return mergeGeos(parts);
 }
 
+// Detailed Taiwanese Scooter + Helmeted Rider (+Z is forward)
 function scooterGeo() {
-  const body = new THREE.BoxGeometry(0.75, 0.85, 1.8); body.translate(0, 0.65, 0);
-  const rider = new THREE.CylinderGeometry(0.32, 0.38, 0.95, 8); rider.translate(0, 1.45, -0.1);
-  const head = new THREE.SphereGeometry(0.38, 10, 8); head.translate(0, 2.15, -0.1);
-  return mergeGeos([
-    { geo: body, color: '#ffffff' },
-    { geo: rider, color: '#6ba8e5' },
-    { geo: head, color: '#ffd966' },
-  ]);
-}
-
-function bikeGeo() {
-  const w1 = new THREE.CylinderGeometry(0.42, 0.42, 0.18, 8); w1.rotateZ(Math.PI / 2); w1.translate(0, 0.42, 0.75);
-  const w2 = new THREE.CylinderGeometry(0.42, 0.42, 0.18, 8); w2.rotateZ(Math.PI / 2); w2.translate(0, 0.42, -0.75);
-  const frame = new THREE.BoxGeometry(0.22, 0.5, 1.4); frame.translate(0, 0.85, 0);
-  const torso = new THREE.CylinderGeometry(0.32, 0.36, 0.95, 7); torso.rotateX(0.35); torso.translate(0, 1.55, 0.1);
-  const helmet = new THREE.SphereGeometry(0.4, 8, 8); helmet.translate(0, 2.2, 0.25);
-  return mergeGeos([
+  const parts = [];
+  const deck = new THREE.BoxGeometry(0.85, 0.35, 1.9); deck.translate(0, 0.55, 0);
+  const shield = new THREE.BoxGeometry(0.85, 1.25, 0.42); shield.translate(0, 1.15, 0.82);
+  const handle = new THREE.BoxGeometry(1.15, 0.18, 0.22); handle.translate(0, 1.72, 0.72);
+  const headlight = new THREE.SphereGeometry(0.24, 8, 6); headlight.translate(0, 1.68, 0.98);
+  const seat = new THREE.BoxGeometry(0.75, 0.38, 1.15); seat.translate(0, 0.98, -0.35);
+  const tailBox = new THREE.BoxGeometry(0.68, 0.55, 0.62); tailBox.translate(0, 1.3, -1.05);
+  const w1 = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 8); w1.rotateZ(Math.PI / 2); w1.translate(0, 0.38, 0.85);
+  const w2 = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 8); w2.rotateZ(Math.PI / 2); w2.translate(0, 0.38, -0.85);
+  // Cute seated rider with helmet + visor
+  const torso = new THREE.BoxGeometry(0.72, 0.95, 0.5); torso.translate(0, 1.65, -0.2);
+  const head = new THREE.SphereGeometry(0.46, 10, 8); head.translate(0, 2.45, -0.15);
+  const visor = new THREE.BoxGeometry(0.62, 0.26, 0.25); visor.translate(0, 2.42, 0.22);
+  parts.push(
+    { geo: deck, color: '#ffffff' },
+    { geo: shield, color: '#ffffff' },
+    { geo: handle, color: '#474f5c' },
+    { geo: headlight, color: '#fff3a6' },
+    { geo: seat, color: '#4a3d35' },
+    { geo: tailBox, color: '#d9d4cc' },
     { geo: w1, color: '#2f3540' },
     { geo: w2, color: '#2f3540' },
-    { geo: frame, color: '#f5f5f5' },
-    { geo: torso, color: '#ffffff' },
-    { geo: helmet, color: '#ffd447' },
-  ]);
+    { geo: torso, color: '#5c9cd4' },
+    { geo: head, color: '#ffd966' },
+    { geo: visor, color: '#3b4a59' }
+  );
+  return mergeGeos(parts);
 }
 
+// Detailed Road Cyclist / Leisure Bike (+Z is forward)
+function bikeGeo() {
+  const parts = [];
+  const w1 = new THREE.CylinderGeometry(0.5, 0.5, 0.16, 10); w1.rotateZ(Math.PI / 2); w1.translate(0, 0.5, 0.9);
+  const w2 = new THREE.CylinderGeometry(0.5, 0.5, 0.16, 10); w2.rotateZ(Math.PI / 2); w2.translate(0, 0.5, -0.9);
+  const barTop = new THREE.BoxGeometry(0.16, 0.16, 1.55); barTop.translate(0, 1.15, 0);
+  const barSeat = new THREE.BoxGeometry(0.16, 0.78, 0.16); barSeat.translate(0, 0.85, -0.35);
+  const handle = new THREE.BoxGeometry(0.95, 0.16, 0.18); handle.translate(0, 1.38, 0.72);
+  const torso = new THREE.BoxGeometry(0.65, 1.0, 0.45); torso.rotateX(0.45); torso.translate(0, 1.75, 0.05);
+  const helmet = new THREE.SphereGeometry(0.44, 10, 8); helmet.scale(1, 0.9, 1.18); helmet.translate(0, 2.45, 0.35);
+  parts.push(
+    { geo: w1, color: '#2b303a' },
+    { geo: w2, color: '#2b303a' },
+    { geo: barTop, color: '#f5f5f5' },
+    { geo: barSeat, color: '#f5f5f5' },
+    { geo: handle, color: '#454c59' },
+    { geo: torso, color: '#ffffff' },
+    { geo: helmet, color: '#ff6b6b' }
+  );
+  return mergeGeos(parts);
+}
+
+// Detailed Chibi Anime Pedestrian (legs, torso, arms, backpack, face & hair cap!)
 function pedGeo() {
-  const body = new THREE.CylinderGeometry(0.32, 0.42, 1.0, 8); body.translate(0, 0.65, 0);
-  const head = new THREE.SphereGeometry(0.4, 10, 8); head.translate(0, 1.45, 0);
-  return mergeGeos([
-    { geo: body, color: '#ffffff' },
+  const parts = [];
+  // Two legs (pants/shoes)
+  for (const sx of [-0.24, 0.24]) {
+    const leg = new THREE.BoxGeometry(0.28, 0.72, 0.3); leg.translate(sx, 0.36, 0);
+    parts.push({ geo: leg, color: '#48586e' });
+  }
+  // Shirt torso & cute backpack
+  const torso = new THREE.BoxGeometry(0.76, 0.88, 0.48); torso.translate(0, 1.12, 0);
+  const pack = new THREE.BoxGeometry(0.56, 0.62, 0.28); pack.translate(0, 1.15, -0.32);
+  // Two arms
+  for (const sx of [-0.5, 0.5]) {
+    const arm = new THREE.BoxGeometry(0.22, 0.68, 0.24); arm.translate(sx, 1.1, 0);
+    parts.push({ geo: arm, color: '#ffe1c6' });
+  }
+  // Head + hair cap
+  const head = new THREE.SphereGeometry(0.46, 10, 8); head.translate(0, 1.98, 0);
+  const hair = new THREE.SphereGeometry(0.49, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58); hair.translate(0, 2.04, -0.04);
+  parts.push(
+    { geo: torso, color: '#ffffff' },
+    { geo: pack, color: '#e6b85c' },
     { geo: head, color: '#ffe1c6' },
-  ]);
+    { geo: hair, color: '#4a372d' }
+  );
+  return mergeGeos(parts);
 }
 
 export function buildAgents(graph) {
@@ -154,10 +238,10 @@ export function buildAgents(graph) {
     return list;
   };
 
-  const cars = spawn(driveEdges, 140, [9, 17], 0.24);
-  const scooters = spawn(driveEdges, 110, [7, 13], 0.36);
-  const buses = spawn(majorEdges.length ? majorEdges : driveEdges, 20, [8, 12], 0.22);
-  const peds = spawn(walkEdges.length ? walkEdges : driveEdges, 180, [1.4, 2.3], 0.52);
+  const cars = spawn(driveEdges, 145, [9, 17], 0.24);
+  const scooters = spawn(driveEdges, 115, [7, 13], 0.36);
+  const buses = spawn(majorEdges.length ? majorEdges : driveEdges, 22, [8, 12], 0.22);
+  const peds = spawn(walkEdges.length ? walkEdges : driveEdges, 180, [1.5, 2.5], 0.52);
   const cyclists139 = spawn(route139Edges.length ? route139Edges : driveEdges, 18, [5.5, 8.5], 0.40);
   const zxBikes = spawn(zxEdges.length ? zxEdges : driveEdges, 16, [4.2, 6.2], 0.42);
 
@@ -171,7 +255,7 @@ export function buildAgents(graph) {
     phase: r() * 6.28,
   }));
 
-  const carColors = ['#ff8b94', '#ffd371', '#7fd1ae', '#8ec5fc', '#f7a8d0', '#ffffff', '#b8a9f5', '#ffa66b'].map((c) => new THREE.Color(c));
+  const carColors = ['#ff8b94', '#ffd371', '#7fd1ae', '#8ec5fc', '#f7a8d0', '#fffaf0', '#b8a9f5', '#ffa66b'].map((c) => new THREE.Color(c));
   const pedColors = ['#ff7b89', '#6ec6ff', '#ffd166', '#80d8a8', '#c39cf6', '#ff9f68', '#f5f0e6'].map((c) => new THREE.Color(c));
   const jerseyColors = ['#ff4d6d', '#3a86ff', '#ffbe0b', '#06d6a0', '#ff7b00', '#9b5de5'].map((c) => new THREE.Color(c));
 
@@ -206,7 +290,7 @@ export function buildAgents(graph) {
       const fx = st.tx * a.dir, fz = st.tz * a.dir;
       const rx = -fz, rz = fx;
       const off = a.edge.w * a.lane;
-      const bob = bobAmp ? Math.abs(Math.sin(t * 7 + a.phase)) * bobAmp : 0;
+      const bob = bobAmp ? Math.abs(Math.sin(t * 8 + a.phase)) * bobAmp : 0;
       const px = st.x + rx * off, py = st.y + 0.6 + bob, pz = st.z + rz * off;
       a.pos.set(px, py, pz);
       a.yaw = Math.atan2(fx, fz);
@@ -227,10 +311,10 @@ export function buildAgents(graph) {
       const px = stX + Math.cos(rn.angle) * rx;
       const pz = stZ + Math.sin(rn.angle) * rz;
       const tx = -Math.sin(rn.angle) * rx, tz = Math.cos(rn.angle) * rz;
-      const bob = Math.abs(Math.sin(t * 10 + rn.phase)) * 0.45;
+      const bob = Math.abs(Math.sin(t * 10 + rn.phase)) * 0.55;
       dummy.position.set(px, stY + bob, pz);
       dummy.rotation.set(0, Math.atan2(tx, tz), 0);
-      dummy.scale.set(1.2, 1.2, 1.2);
+      dummy.scale.set(1.9, 1.9, 1.9);
       dummy.updateMatrix();
       runnerMesh.setMatrixAt(i, dummy.matrix);
     }
@@ -248,12 +332,13 @@ export function buildAgents(graph) {
       return list[((index % list.length) + list.length) % list.length];
     },
     update(dt, t) {
-      stepGroup(cars, carMesh, DRIVE, dt, t, 0);
-      stepGroup(scooters, scooterMesh, DRIVE, dt, t, 0.08);
-      stepGroup(buses, busMesh, DRIVE, dt, t, 0);
-      stepGroup(peds, pedMesh, WALK, dt, t, 0.32);
-      stepGroup(cyclists139, cyclistMesh, DRIVE, dt, t, 0.14, route139Filter, 1.35);
-      stepGroup(zxBikes, zxBikeMesh, DRIVE, dt, t, 0.12, zxFilter, 1.3);
+      // Miniature diorama proportions so vehicles & chibi people read clearly!
+      stepGroup(cars, carMesh, DRIVE, dt, t, 0, null, 1.65);
+      stepGroup(scooters, scooterMesh, DRIVE, dt, t, 0.12, null, 1.85);
+      stepGroup(buses, busMesh, DRIVE, dt, t, 0, null, 1.4);
+      stepGroup(peds, pedMesh, WALK, dt, t, 0.45, null, 2.0);
+      stepGroup(cyclists139, cyclistMesh, DRIVE, dt, t, 0.16, route139Filter, 2.0);
+      stepGroup(zxBikes, zxBikeMesh, DRIVE, dt, t, 0.14, zxFilter, 1.95);
       stepRunners(dt, t);
     },
   };
