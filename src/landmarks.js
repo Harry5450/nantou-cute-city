@@ -69,6 +69,9 @@ export const LANDMARKS = [
   { id: 'zx_walk', cat: 'zx', name: '省府日常散策・文創老街', en: 'Zhongxing Cultural Lane', emoji: '🛍️', lat: 23.94650, lon: 120.69520, zoom: 5.8,
     desc: '光明二路｜中興新村懷舊眷村宿舍群改建的文創老街，周末大操場旁還有熱鬧的轆轆散步市集！',
     descEn: 'Guangming 2nd Rd | Vintage village craft shops, cafes & weekend artisan market.' },
+  { id: 'shirisu', cat: 'zx', name: '拾日所（整修中）', en: 'Shiri-Suo Creative Hub', emoji: '🪴', lat: 23.94955, lon: 120.69035, zoom: 5.8,
+    desc: '中正路200號（中興新村旁・整修籌備中）｜1 樓規劃文創選物所、輕食咖啡區、會議室與展覽場，2 樓為 DIY 手作教室，中興新村生活圈備受期待的新據點！',
+    descEn: 'No. 200 Zhongzheng Rd (Renovating) | Upcoming creative hub beside Zhongxing New Village: 1F select shop, light café, meeting room & gallery; 2F DIY craft studio.' },
   { id: 'historica', cat: 'zx', name: '國史館臺灣文獻館', en: 'Taiwan Historica', emoji: '🏯', lat: 23.93700, lon: 120.70078,
     wall: '#fbf2e0', roof: '#f0b84a', h: 16, find: '文獻大樓', zoom: 4.8,
     desc: '光明一路254號｜氣派的傳統宮殿式金黃屋頂建築群，典藏珍貴臺灣歷史文獻。',
@@ -311,6 +314,13 @@ export function prepareLandmarks() {
         bld.forEach((b, i) => {
           const [cx, cz] = centroid(b[0]);
           if (Math.hypot(cx - x, cz - z) < 92) overrides.set(i, { skip: true });
+        });
+      }
+      if (L.id === 'shirisu') {
+        const [x, z] = ll2xz(L.lat, L.lon);
+        bld.forEach((b, i) => {
+          const [cx, cz] = centroid(b[0]);
+          if (Math.hypot(cx - x, cz - z) < 22) overrides.set(i, { skip: true });
         });
       }
       continue;
@@ -1394,6 +1404,80 @@ export function buildLandmarks(info) {
       g.position.set(x, y, z);
       group.add(g);
       anchors.push({ L, pos: new THREE.Vector3(x, y + 16, z), zoom: L.zoom });
+      continue;
+    }
+
+    // 27. 拾日所（整修中・中正路200號）: 1F select shop/café/gallery + 2F DIY studio + cute renovation cones
+    if (L.id === 'shirisu') {
+      const g = new THREE.Group();
+      const creamM = toon({ color: '#fbf5e8' });
+      const woodM = toon({ color: '#d49a6a' });
+      const darkWoodM = toon({ color: '#7a5236' });
+      const glassM = toon({ color: '#bce4f5', emissive: '#ffcf7a', emissiveIntensity: 0.25 });
+      night.push(glassM);
+
+      // Leveled stone courtyard patio
+      const patio = new THREE.Mesh(new THREE.BoxGeometry(28, 3.0, 22), toon({ color: '#e6ded0' }));
+      patio.position.set(0, -1.1, 0); patio.receiveShadow = true; g.add(patio);
+
+      // 1F: Select shop + light café + gallery & meeting room
+      const f1 = new THREE.Mesh(new THREE.BoxGeometry(20, 5.2, 13), creamM);
+      f1.position.set(0, 3.0, -1.5); f1.castShadow = true; g.add(f1);
+      // 1F large showcase glass windows
+      const win1 = new THREE.Mesh(new THREE.BoxGeometry(16.8, 3.4, 13.3), glassM);
+      win1.position.set(0, 2.8, -1.5); win1.userData.noOutline = true; g.add(win1);
+      // Warm terracotta café awning over 1F front
+      const awn = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.45, 3.2), toon({ color: '#e68c5c' }));
+      awn.position.set(0, 5.1, 6.2); awn.rotation.x = 0.24; g.add(awn);
+
+      // 2F: DIY craft workshop loft (warm cedar-wood facade)
+      const f2 = new THREE.Mesh(new THREE.BoxGeometry(21.2, 4.8, 12.2), woodM);
+      f2.position.set(0, 8.0, -1.8); f2.castShadow = true; g.add(f2);
+      const win2 = new THREE.Mesh(new THREE.BoxGeometry(17.2, 2.6, 12.5), glassM);
+      win2.position.set(0, 8.1, -1.8); win2.userData.noOutline = true; g.add(win2);
+      // Roof trim + studio skylight
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(22.2, 0.8, 13.4), darkWoodM);
+      roof.position.set(0, 10.7, -1.8); g.add(roof);
+      const sky = new THREE.Mesh(new THREE.BoxGeometry(9.0, 1.3, 4.5), glassM);
+      sky.position.set(0, 11.6, -1.8); g.add(sky);
+
+      // Outdoor wooden café tables & parasols
+      for (const tx of [-5.5, 2.5]) {
+        const tbl = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.3, 10), woodM);
+        tbl.position.set(tx, 1.05, 8.0); g.add(tbl);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 6), darkWoodM);
+        pole.position.set(tx, 2.5, 8.0); g.add(pole);
+        const umb = new THREE.Mesh(new THREE.ConeGeometry(2.1, 0.9, 8), toon({ color: '#fff3d6' }));
+        umb.position.set(tx, 4.3, 8.0); g.add(umb);
+      }
+
+      // Lush potted greenery at entrance
+      const potM = toon({ color: '#c46f48' }), leafM = toon({ color: '#6ec468' });
+      for (const px of [-9.5, 9.5]) {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.65, 1.3, 8), potM);
+        pot.position.set(px, 1.05, 6.2); g.add(pot);
+        const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), leafM);
+        bush.position.set(px, 2.4, 6.2); g.add(bush);
+      }
+
+      // Cute "Renovating" detail: 2 mini orange-white safety cones at right front corner
+      const coneM = toon({ color: '#ff7733' }), stripeM = toon({ color: '#ffffff' });
+      for (const [cx0, cz0] of [[7.8, 8.8], [9.8, 8.2]]) {
+        const cn = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.5, 8), coneM);
+        cn.position.set(cx0, 1.15, cz0); g.add(cn);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.3, 8), stripeM);
+        st.position.set(cx0, 1.25, cz0); st.userData.noOutline = true; g.add(st);
+      }
+
+      // Calligraphic plaque: 拾日所
+      const sign = makePlaque('拾日所', '#4a3222', '#fff4d6', '#e6b86a', 8.0, 2.6);
+      sign.position.set(0, 10.6, 5.1); g.add(sign);
+
+      addAnimeOutline(g);
+      g.position.set(x, y, z);
+      g.rotation.y = Math.PI / 4; // Faces NE toward 中正路 & Zhongxing New Village
+      group.add(g);
+      anchors.push({ L, pos: new THREE.Vector3(x, y + 18, z), zoom: L.zoom });
       continue;
     }
   }
