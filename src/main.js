@@ -543,15 +543,23 @@ document.querySelectorAll('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => applyTime(parseFloat(btn.dataset.preset)));
 });
 
-// Collapsible right-side controls panel (auto-collapsed on narrow mobile screens)
+// Collapsible right-side controls panel (auto-collapsed on narrow screens or embed/iframe mode)
+const isEmbed = new URLSearchParams(location.search).get('embed') === '1' || window.self !== window.top;
 const hudControls = document.getElementById('hud-controls');
 const toggleHudBtn = document.getElementById('btn-toggle-hud');
+const openFullBtn = document.getElementById('btn-open-full');
 function setHudCollapsed(col) {
   hudControls.classList.toggle('collapsed', col);
   toggleHudBtn.textContent = col ? '⚙️ 工具列' : '⚙️ 收合';
 }
 toggleHudBtn.addEventListener('click', () => setHudCollapsed(!hudControls.classList.contains('collapsed')));
-if (window.innerWidth <= 640) setHudCollapsed(true);
+if (isEmbed) {
+  document.body.classList.add('embed-mode');
+  if (openFullBtn) openFullBtn.href = location.origin + location.pathname + location.hash;
+  setHudCollapsed(true);
+} else if (window.innerWidth <= 640) {
+  setHudCollapsed(true);
+}
 
 const speedBtn = document.getElementById('btn-speed');
 const SPEEDS = [1, 3, 0];
@@ -627,7 +635,7 @@ miniBtn.addEventListener('click', () => {
   const closed = miniWrap.classList.toggle('mini-closed');
   miniBtn.textContent = closed ? '▴' : '▾';
 });
-if (window.innerWidth <= 640) { miniWrap.classList.add('mini-closed'); miniBtn.textContent = '▴'; }
+if (window.innerWidth <= 640 || isEmbed) { miniWrap.classList.add('mini-closed'); miniBtn.textContent = '▴'; }
 
 const miniBg = document.createElement('canvas');
 miniBg.width = 160; miniBg.height = 160;
